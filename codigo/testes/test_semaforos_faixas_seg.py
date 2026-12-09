@@ -29,3 +29,10 @@ def test_poligono_da_polilinha_mais_largo_embaixo():
     larg_topo = np.ptp(poly[np.isclose(poly[:, 1], 100), 0])
     larg_base = np.ptp(poly[np.isclose(poly[:, 1], 700), 0])
     assert larg_base > 3 * larg_topo  # 2 + 18*(100/720) ≈ 4,5 px no topo; ≈ 19,5 px na base
+
+
+def test_nms_agnostico_mantem_a_caixa_mais_confiante():
+    from percepcao.semaforos.classificador import nms_agnostico
+
+    caixas = [(0, 0, 10, 20), (1, 0, 11, 20), (50, 50, 60, 70)]
+    assert nms_agnostico(caixas, [0.3, 0.4, 0.2]) == [1, 2]

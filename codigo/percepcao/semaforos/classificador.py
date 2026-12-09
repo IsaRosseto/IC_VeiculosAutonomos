@@ -161,6 +161,23 @@ def ap50(predicoes: list, gts: dict, classe: str) -> tuple[float, int]:
     return float(np.sum((mrec[k + 1] - mrec[k]) * mpre[k + 1])), n_gt
 
 
+def nms_agnostico(caixas: list, confs: list, iou: float = 0.6) -> list[int]:
+    """Índices mantidos após NMS sem considerar a classe.
+
+    O detector pode devolver, para o mesmo semáforo, caixas de cores diferentes
+    (por exemplo vermelho com 0,40 e amarelo com 0,30). Quando a cor passa a ser
+    decidida por um classificador, essas caixas viram duplicatas da mesma cor;
+    por isso elas são agrupadas antes da classificação, mantendo a de maior
+    confiança.
+    """
+    ordem = sorted(range(len(caixas)), key=lambda i: -confs[i])
+    mantidos = []
+    for i in ordem:
+        if all(_iou(caixas[i], caixas[j]) < iou for j in mantidos):
+            mantidos.append(i)
+    return mantidos
+
+
 def avaliar_cor_ponta_a_ponta(pesos_detector: str, pasta_bdd: Path, pesos_cor: str | None = None,
                               limite: int | None = None, conf: float = 0.001, imgsz: int = 640,
                               device=None, largura: int = 1280, altura: int = 720) -> dict:
@@ -193,12 +210,18 @@ def avaliar_cor_ponta_a_ponta(pesos_detector: str, pasta_bdd: Path, pesos_cor: s
                     caixas.append(tuple(b.xyxy[0].tolist()))
                     confs.append(float(b.conf))
                     classes.append(nome)
+            for caixa, cf, c_det in zip(caixas, confs, classes):
+                preds["detector"].append((s, c_det, cf, caixa))
+            # segundo estágio: semáforo sem cor (NMS sem classe) e a cor decidida por HSV ou pelo classificador
+            idx = nms_agnostico(caixas, confs)
+            caixas = [caixas[i] for i in idx]
+            confs = [confs[i] for i in idx]
             recortes = [recortar_semaforo(img, c) for c in caixas]
             hsv = [cor_semaforo_hsv(img[max(0, int(c[1])):int(c[3]), max(0, int(c[0])):int(c[2])]) for c in caixas]
-            cor_cls = cls.classificar_recortes(recortes) if cls and caixas else [(c, 0) for c in classes]
-            for caixa, cf, c_det, c_hsv, (c_cls, _) in zip(caixas, confs, classes, hsv, cor_cls):
-                preds["detector"].append((s, c_det, cf, caixa))
+            cor_cls = cls.classificar_recortes(recortes) if cls and caixas else []
+            for caixa, cf, c_hsv in zip(caixas, confs, hsv):
                 preds["hsv"].append((s, c_hsv, cf, caixa))
+            for caixa, cf, (c_cls, _) in zip(caixas, confs, cor_cls):
                 preds["classificador"].append((s, c_cls, cf, caixa))
     tabela = {}
     for metodo, lst in preds.items():
