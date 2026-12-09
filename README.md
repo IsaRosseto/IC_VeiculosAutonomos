@@ -48,7 +48,7 @@ Quatro arquiteturas foram treinadas com o **mesmo protocolo** (100 épocas, batc
 - **YOLOv10m** teve a maior Precision (0,732), o que significa menos paradas indevidas. É preferível quando evitar falsos positivos for a prioridade.
 - **YOLO26** não superou o YOLOv11m em nenhuma métrica, apesar de ter mais parâmetros (~26,0M contra ~20,1M).
 - **YOLOv8m** foi o mais rápido de treinar.
-- Semáforo **amarelo** e **apagado** tiveram os piores resultados. Pela contagem real do BDD100K ([estatísticas](resultados/dataset_bdd100k/README.md)), só o amarelo é raro (3.416 instâncias no treino, contra 46.098 do vermelho e 79.374 do verde). O apagado tem 57.145 instâncias, e seu AP baixo vem da ambiguidade visual (inclui semáforos vistos de lado ou de costas), não da falta de amostras.
+- Semáforo **amarelo** e **apagado** tiveram os piores resultados. Pela contagem real do BDD100K ([estatísticas](resultados/dataset/README.md)), só o amarelo é raro (3.416 instâncias no treino, contra 46.098 do vermelho e 79.374 do verde). O apagado tem 57.145 instâncias, e seu AP baixo vem da ambiguidade visual (inclui semáforos vistos de lado ou de costas), não da falta de amostras.
 
 Tabelas por classe (AP50, Precision e Recall), figuras e referências em [docs/08-artigo-sicfei.md](docs/08-artigo-sicfei.md).
 
@@ -56,7 +56,7 @@ Tabelas por classe (AP50, Precision e Recall), figuras e referências em [docs/0
 
 ## Treino feito neste repositório (CPU, versão nano)
 
-As quatro arquiteturas em versão nano foram treinadas aqui no BDD100K real (8.000 imagens, 6 épocas, sem GPU) e avaliadas nas 10.000 imagens de validação. O YOLOv10n foi o melhor (mAP50 0,295, diferença significativa para v8n e v11n pelo Wilcoxon com Holm). Os pesos `best.pt`, as tabelas e a análise estão em [`resultados/treino_cpu_sub8000/`](resultados/treino_cpu_sub8000/README.md). É um experimento complementar: não substitui o treino completo das versões "m".
+As quatro arquiteturas em versão nano foram treinadas aqui no BDD100K real (8.000 imagens, 6 épocas, sem GPU) e avaliadas nas 10.000 imagens de validação. O YOLOv10n foi o melhor (mAP50 0,295, diferença significativa para v8n e v11n pelo Wilcoxon com Holm). Os pesos `best.pt`, as tabelas e a análise estão em [`resultados/treino_cpu_sub8000/`](resultados/deteccao/treino_cpu_nano/README.md). É um experimento complementar: não substitui o treino completo das versões "m".
 
 | Métrica | YOLOv8n | YOLOv10n | YOLOv11n | YOLO26n |
 |---|---:|---:|---:|---:|
@@ -91,28 +91,28 @@ YOLOv8m (esquerda) e YOLOv10m (direita) treinados no BDD100K, no mesmo quadro e 
 
 ### Modelo treinado neste repositório: YOLOv10n no BDD100K
 
-Saída do sistema integrado com o **YOLOv10n treinado no BDD100K** ([experimento em CPU](resultados/treino_cpu_sub8000/README.md), 8.000 imagens, 6 épocas), em imagens da validação que não foram usadas no treino. O modelo prevê a cor do semáforo diretamente (13 classes em português).
+Saída do sistema integrado com o **YOLOv10n treinado no BDD100K** ([experimento em CPU](resultados/deteccao/treino_cpu_nano/README.md), 8.000 imagens, 6 épocas), em imagens da validação que não foram usadas no treino. O modelo prevê a cor do semáforo diretamente (13 classes em português).
 
 | | |
 |---|---|
-| ![Parar: vermelho](resultados/deteccoes/yolov10n_bdd_cpu/compare_011_bf054de4-025bb1c3.jpg) | ![Seguir: verde](resultados/deteccoes/yolov10n_bdd_cpu/compare_017_c685aea9-bdeca101.jpg) |
+| ![Parar: vermelho](resultados/sistema_integrado/yolov10n_bdd_cpu/compare_011_bf054de4-025bb1c3.jpg) | ![Seguir: verde](resultados/sistema_integrado/yolov10n_bdd_cpu/compare_017_c685aea9-bdeca101.jpg) |
 | **Parar:** semáforos vermelhos à frente; placas detectadas | **Seguir:** semáforo verde, cena urbana movimentada |
-| ![Seguir: verde](resultados/deteccoes/yolov10n_bdd_cpu/compare_005_b8e63e55-1b48cdef.jpg) | ![Erro: amarelo como vermelho](resultados/deteccoes/yolov10n_bdd_cpu/compare_002_b3599e04-6f80b3b7.jpg) |
+| ![Seguir: verde](resultados/sistema_integrado/yolov10n_bdd_cpu/compare_005_b8e63e55-1b48cdef.jpg) | ![Erro: amarelo como vermelho](resultados/sistema_integrado/yolov10n_bdd_cpu/compare_002_b3599e04-6f80b3b7.jpg) |
 | **Seguir:** semáforo verde | **Erro típico:** semáforo amarelo aceso classificado como vermelho (AP50 do amarelo = 0,076) |
 
 ### Sistema integrado com pesos do COCO (sem treino)
 
 Saída do `python ic.py rodar` em imagens reais de validação do BDD100K. A faixa superior mostra o comando enviado ao controlador (seguir / reduzir / parar), o sinal de direção e o semáforo considerado relevante; as retas azul e laranja são as bordas da faixa.
 
-> Estas imagens usam o YOLOv11m **pré-treinado no COCO** (sem treino no BDD100K), com a cor do semáforo classificada por HSV. Mostram o sistema funcionando de ponta a ponta; com o `best.pt` treinado, o mesmo comando gera as imagens do modelo final. Detalhes e as 20 imagens em [`resultados/deteccoes/`](resultados/deteccoes/).
+> Estas imagens usam o YOLOv11m **pré-treinado no COCO** (sem treino no BDD100K), com a cor do semáforo classificada por HSV. Mostram o sistema funcionando de ponta a ponta; com o `best.pt` treinado, o mesmo comando gera as imagens do modelo final. Detalhes e as 20 imagens em [`resultados/deteccoes/`](resultados/sistema_integrado/).
 
 | | |
 |---|---|
-| ![Parar: semáforo vermelho](resultados/deteccoes/yolo11m_coco/compare_011_bf054de4-025bb1c3.jpg) | ![Reduzir: semáforo amarelo à noite](resultados/deteccoes/yolo11m_coco/compare_002_b3599e04-6f80b3b7.jpg) |
+| ![Parar: semáforo vermelho](resultados/sistema_integrado/yolo11m_coco/compare_011_bf054de4-025bb1c3.jpg) | ![Reduzir: semáforo amarelo à noite](resultados/sistema_integrado/yolo11m_coco/compare_002_b3599e04-6f80b3b7.jpg) |
 | **Parar:** dois semáforos vermelhos à frente | **Reduzir:** semáforo amarelo, cena noturna |
-| ![Seguir: semáforo verde](resultados/deteccoes/yolo11m_coco/compare_005_b8e63e55-1b48cdef.jpg) | ![Seguir: verde em avenida movimentada](resultados/deteccoes/yolo11m_coco/compare_017_c685aea9-bdeca101.jpg) |
+| ![Seguir: semáforo verde](resultados/sistema_integrado/yolo11m_coco/compare_005_b8e63e55-1b48cdef.jpg) | ![Seguir: verde em avenida movimentada](resultados/sistema_integrado/yolo11m_coco/compare_017_c685aea9-bdeca101.jpg) |
 | **Seguir:** semáforo verde | **Seguir:** verde, com pedestres e veículos |
-| ![Faixa de dia](resultados/deteccoes/yolo11m_coco/compare_012_bfb97ec2-23a5c362.jpg) | ![Faixa à noite](resultados/deteccoes/yolo11m_coco/compare_014_c3639d96-b9928b16.jpg) |
+| ![Faixa de dia](resultados/sistema_integrado/yolo11m_coco/compare_012_bfb97ec2-23a5c362.jpg) | ![Faixa à noite](resultados/sistema_integrado/yolo11m_coco/compare_014_c3639d96-b9928b16.jpg) |
 | Faixa e desvio lateral, de dia | Faixa e desvio lateral, à noite |
 
 ---
@@ -122,7 +122,7 @@ Saída do `python ic.py rodar` em imagens reais de validação do BDD100K. A fai
 | Etapa | Situação |
 |---|---|
 | Fase preliminar: YOLOv8m vs YOLOv10m, classes simplificadas | ✅ Concluída — código em [`codigo/train.py`](codigo/train.py) |
-| Classes em português, semáforo separado por cor (vermelho/amarelo/verde/apagado) | ✅ Concluída — [`percepcao/classes.py`](codigo/percepcao/classes.py) |
+| Classes em português, semáforo separado por cor (vermelho/amarelo/verde/apagado) | ✅ Concluída — [`percepcao/classes.py`](codigo/percepcao/dados/classes.py) |
 | Treino final de YOLOv8m, YOLOv10m, YOLOv11m e YOLO26 no BDD100K completo | ✅ Concluído (artigo) |
 | Artigo SICFEI | ✅ [Concluído](docs/08-artigo-sicfei.md) |
 | Pipeline final no repositório (conversão, treino, avaliação, relatório) | ✅ [`codigo/ic.py`](codigo/ic.py) — [documentação](docs/09-pipeline-final.md) |
@@ -131,9 +131,9 @@ Saída do `python ic.py rodar` em imagens reais de validação do BDD100K. A fai
 | Testes estatísticos entre modelos (Friedman e Wilcoxon) | ✅ Implementados em `ic.py relatorio` — ⏳ falta rodar com os `best.pt` dos treinos finais |
 | Repetição com sementes distintas e balanceamento de amarelo/apagado | ✅ Implementados (`--sementes`, `data_balanceado.yaml`) — ⏳ falta treinar na RTX 4060 |
 | Reconhecimento do tipo de placa (44 classes: GTSRB + "outra") | ✅ [97,2% no teste do GTSRB](resultados/placas/README.md) |
-| Treino das 4 arquiteturas (nano) no BDD100K, em CPU | ✅ [Resultados e pesos](resultados/treino_cpu_sub8000/README.md) |
+| Treino das 4 arquiteturas (nano) no BDD100K, em CPU | ✅ [Resultados e pesos](resultados/deteccao/treino_cpu_nano/README.md) |
 | Custo computacional (parâmetros, GFLOPs, latência) | ✅ [Medido em CPU](docs/10-resultados-complementares.md#custo-computacional) |
-| BDD100K baixado e convertido (69.863 treino / 10.000 val, 13 classes) | ✅ [Estatísticas reais](resultados/dataset_bdd100k/README.md) |
+| BDD100K baixado e convertido (69.863 treino / 10.000 val, 13 classes) | ✅ [Estatísticas reais](resultados/dataset/README.md) |
 | Avaliação do módulo de faixa no BDD100K | ✅ [Resultados](docs/10-resultados-complementares.md#módulo-de-faixa-no-bdd100k-imagens-reais) |
 | Testes na RoboRacer física | ⏳ Futuro |
 
