@@ -235,7 +235,7 @@ def _salvar_exemplos(pasta_dataset, amostras, detectores, destino, y_ref_frac):
 
 
 DETECTORES_PADRAO = {
-    "classico (artigo)": DetectorFaixa.classico,
+    "classico": DetectorFaixa.classico,
     "proposto": DetectorFaixa,
 }
 
