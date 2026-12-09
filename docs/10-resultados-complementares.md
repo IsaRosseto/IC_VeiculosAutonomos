@@ -118,6 +118,19 @@ CPU Intel Xeon 2,3 GHz (3 threads), imagem de 1280×720 redimensionada pelo Ultr
 - Em CPU, nenhuma versão "m" passa de ~10 FPS em 640. Para rodar embarcado na RoboRacer sem GPU, as versões "n" em 320 chegam a ~80 FPS nesta CPU. Treinar o YOLOv11n ou o YOLO26n com o mesmo protocolo é o próximo passo natural para a plataforma física.
 - As latências medem só o modelo, sem TensorRT/ONNX. Para medir na RTX 4060: `python ic.py benchmark --device 0`.
 
+## Treino em CPU das 4 arquiteturas (nano) no BDD100K
+
+Experimento completo, com dados reais: YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n treinados com o mesmo protocolo em 8.000 imagens do BDD100K (6 épocas, 640 px, SGD, semente 0), sem GPU, e avaliados nas 10.000 imagens de validação. Resultados, pesos e análise em [`resultados/treino_cpu_sub8000/`](../resultados/treino_cpu_sub8000/README.md).
+
+| Métrica | YOLOv8n | YOLOv10n | YOLOv11n | YOLO26n |
+|---|---:|---:|---:|---:|
+| mAP50 | 0,282 | **0,295** | 0,268 | 0,280 |
+| mAP50-95 | 0,138 | **0,148** | 0,131 | 0,142 |
+| AP50 semáforo vermelho | 0,281 | **0,303** | 0,259 | 0,243 |
+| AP50 semáforo amarelo | 0,068 | **0,076** | 0,059 | 0,046 |
+
+Friedman p = 0,0004. O YOLOv10n é significativamente melhor que v8n e v11n (Wilcoxon com Holm). O amarelo é o gargalo em todos os modelos.
+
 ## Validação do pipeline de treino
 
 O fluxo `converter → treinar → avaliar → relatorio` foi executado de ponta a ponta num mini-dataset **artificial** no formato do BDD100K (120 imagens de treino, semáforos desenhados), com YOLOv8n, YOLOv11n e YOLO26n, 2 sementes e 6 épocas em CPU. O objetivo foi só verificar que o código funciona: conversão das cores, lista balanceada, retomada, métricas por classe, tabelas e testes estatísticos. **Esses números não são resultados da pesquisa** e não foram guardados no repositório.

@@ -53,6 +53,19 @@ Tabelas por classe (AP50, Precision e Recall), figuras e referências em [docs/0
 
 ---
 
+## Treino feito neste repositório (CPU, versão nano)
+
+As quatro arquiteturas em versão nano foram treinadas aqui no BDD100K real (8.000 imagens, 6 épocas, sem GPU) e avaliadas nas 10.000 imagens de validação. O YOLOv10n foi o melhor (mAP50 0,295, diferença significativa para v8n e v11n pelo Wilcoxon com Holm). Os pesos `best.pt`, as tabelas e a análise estão em [`resultados/treino_cpu_sub8000/`](resultados/treino_cpu_sub8000/README.md). É um experimento complementar: não substitui o treino completo das versões "m".
+
+| Métrica | YOLOv8n | YOLOv10n | YOLOv11n | YOLO26n |
+|---|---:|---:|---:|---:|
+| mAP50 | 0,282 | **0,295** | 0,268 | 0,280 |
+| mAP50-95 | 0,138 | **0,148** | 0,131 | 0,142 |
+| AP50 semáforo vermelho | 0,281 | **0,303** | 0,259 | 0,243 |
+| AP50 semáforo amarelo | 0,068 | **0,076** | 0,059 | 0,046 |
+
+---
+
 ## Exemplos de detecção
 
 ### Modelos treinados (figuras do artigo)
@@ -64,7 +77,18 @@ YOLOv8m (esquerda) e YOLOv10m (direita) treinados no BDD100K, no mesmo quadro e 
 | ![YOLOv8m](docs/artigo/figuras/fig2_yolov8m.png) | ![YOLOv10m](docs/artigo/figuras/fig2_yolov10m.png) |
 | ![YOLOv8m, chuva](docs/artigo/figuras/fig3_chuva_yolov8m.png) | ![YOLOv10m, chuva](docs/artigo/figuras/fig3_chuva_yolov10m.png) |
 
-### Sistema integrado: faixa + semáforos + decisão
+### Modelo treinado neste repositório: YOLOv10n no BDD100K
+
+Saída do sistema integrado com o **YOLOv10n treinado no BDD100K** ([experimento em CPU](resultados/treino_cpu_sub8000/README.md), 8.000 imagens, 6 épocas), em imagens da validação que não foram usadas no treino. O modelo prevê a cor do semáforo diretamente (13 classes em português).
+
+| | |
+|---|---|
+| ![Parar: vermelho](resultados/deteccoes/yolov10n_bdd_cpu/compare_011_bf054de4-025bb1c3.jpg) | ![Seguir: verde](resultados/deteccoes/yolov10n_bdd_cpu/compare_017_c685aea9-bdeca101.jpg) |
+| **Parar:** semáforos vermelhos à frente; placas detectadas | **Seguir:** semáforo verde, cena urbana movimentada |
+| ![Seguir: verde](resultados/deteccoes/yolov10n_bdd_cpu/compare_005_b8e63e55-1b48cdef.jpg) | ![Erro: amarelo como vermelho](resultados/deteccoes/yolov10n_bdd_cpu/compare_002_b3599e04-6f80b3b7.jpg) |
+| **Seguir:** semáforo verde | **Erro típico:** semáforo amarelo aceso classificado como vermelho (AP50 do amarelo = 0,076) |
+
+### Sistema integrado com pesos do COCO (sem treino)
 
 Saída do `python ic.py rodar` em imagens reais de validação do BDD100K. A faixa superior mostra o comando enviado ao controlador (seguir / reduzir / parar), o sinal de direção e o semáforo considerado relevante; as retas azul e laranja são as bordas da faixa.
 
@@ -94,6 +118,7 @@ Saída do `python ic.py rodar` em imagens reais de validação do BDD100K. A fai
 | Integração dos dois módulos no controlador | ✅ [`percepcao/sistema.py`](codigo/percepcao/sistema.py) (direção PD + parada com votação temporal) |
 | Testes estatísticos entre modelos (Friedman e Wilcoxon) | ✅ Implementados em `ic.py relatorio` — ⏳ falta rodar com os `best.pt` dos treinos finais |
 | Repetição com sementes distintas e balanceamento de amarelo/apagado | ✅ Implementados (`--sementes`, `data_balanceado.yaml`) — ⏳ falta treinar na RTX 4060 |
+| Treino das 4 arquiteturas (nano) no BDD100K, em CPU | ✅ [Resultados e pesos](resultados/treino_cpu_sub8000/README.md) |
 | Custo computacional (parâmetros, GFLOPs, latência) | ✅ [Medido em CPU](docs/10-resultados-complementares.md#custo-computacional) |
 | BDD100K baixado e convertido (69.863 treino / 10.000 val, 13 classes) | ✅ [Estatísticas reais](resultados/dataset_bdd100k/README.md) |
 | Avaliação do módulo de faixa no BDD100K | ✅ [Resultados](docs/10-resultados-complementares.md#módulo-de-faixa-no-bdd100k-imagens-reais) |
@@ -159,6 +184,7 @@ IC_VeiculosAutonomos/
     ├── anteriores/            ← primeiras execuções (abril/2026, só referência)
     ├── dataset_bdd100k/       ← estatísticas reais do BDD100K convertido (instâncias por classe)
     ├── deteccoes/             ← imagens do sistema integrado (faixa + semáforos + decisão)
+    ├── treino_cpu_sub8000/    ← treino das 4 arquiteturas nano no BDD100K (CPU): tabelas, pesos best.pt
     ├── faixa_bdd/             ← avaliação do módulo de faixa nas anotações do BDD100K
     ├── faixa_sintetico/       ← avaliação do módulo de faixa
     └── benchmark/             ← parâmetros, GFLOPs e latência das 4 arquiteturas
