@@ -178,7 +178,7 @@ COCO_PARA_PT = {"person": "pedestre", "bicycle": "bicicleta", "car": "carro", "m
 class SistemaPercepcao:
     def __init__(self, pesos: str | None = None, detector_faixa: DetectorFaixa | None = None,
                  cfg: ConfigDecisao | None = None, imgsz=640, device=None, pesos_placas: str | None = None,
-                 limiar_placas: float = 0.6):
+                 limiar_placas: float = 0.6, pesos_cor: str | None = None):
         self.faixa = detector_faixa or DetectorFaixa()
         self.decisor = Decisor(cfg)
         self.imgsz = imgsz
@@ -187,6 +187,10 @@ class SistemaPercepcao:
         if pesos:
             from ultralytics import YOLO
             self.modelo = YOLO(pesos)
+        self.cor = None
+        if pesos_cor:
+            from .semaforos.classificador import ClassificadorCor
+            self.cor = ClassificadorCor(pesos_cor, device=device)
         self.placas = None
         if pesos_placas:
             from .placas.classificador import ClassificadorPlacas
@@ -207,6 +211,11 @@ class SistemaPercepcao:
             else:
                 nome = COCO_PARA_PT.get(nome, nome)
             out.append(Deteccao(nome, float(b.conf), caixa))
+        if self.cor is not None:
+            # o detector localiza o semáforo; a cor é decidida pelo classificador de segundo estágio
+            sems = [d for d in out if d.classe in SEMAFOROS]
+            for d, (cor, _) in zip(sems, self.cor(bgr, [d.caixa for d in sems])):
+                d.classe = cor
         if self.placas is not None:
             placas = [d for d in out if d.classe == "placa_transito"]
             for d, (tipo, conf) in zip(placas, self.placas(bgr, [d.caixa for d in placas])):

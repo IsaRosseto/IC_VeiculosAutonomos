@@ -187,7 +187,7 @@ def cmd_rodar(a):
     from percepcao.sistema import SistemaPercepcao, desenhar_saida
 
     sis = SistemaPercepcao(a.pesos, imgsz=a.imgsz, device=a.device, pesos_placas=a.pesos_placas,
-                           limiar_placas=a.limiar_placas)
+                           limiar_placas=a.limiar_placas, pesos_cor=a.pesos_cor)
     titulo = a.titulo or (Path(a.pesos).name if a.pesos else "so faixa")
     fonte = Path(a.fonte)
     saida = Path(a.saida)
@@ -538,6 +538,7 @@ def main(argv=None):
     s.add_argument("--titulo", default=None, help="texto no canto superior direito")
     s.add_argument("--pesos-placas", default=None, help="classificador de tipo de placa (ic.py placas-treinar)")
     s.add_argument("--limiar-placas", type=float, default=0.6)
+    s.add_argument("--pesos-cor", default=None, help="classificador de cor do semáforo (ic.py semaforos-treinar)")
     s.add_argument("--independentes", action="store_true",
                    help="imagens sem relação entre si: zera a memória temporal a cada imagem")
     s.set_defaults(f=cmd_rodar)
