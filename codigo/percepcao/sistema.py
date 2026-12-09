@@ -26,6 +26,8 @@ class Deteccao:
     classe: str
     confianca: float
     caixa: tuple  # x1, y1, x2, y2 em pixels
+    tipo: str | None = None   # tipo da placa (segundo estágio), quando classe == "placa_transito"
+    conf_tipo: float = 0.0
 
 
 @dataclass
@@ -42,6 +44,13 @@ class ConfigDecisao:
     kd: float = 0.2                    # ganho derivativo da direção
     peso_vp: float = 0.5               # mistura δ do ponto de fuga (guinada) e desvio de base (lateral)
     direcao_max: float = 1.0
+    # placas (segundo estágio)
+    conf_placa: float = 0.40           # confiança mínima do detector para a caixa da placa
+    altura_min_placa_frac: float = 0.02
+    regiao_placa: tuple = (0.30, 1.0)  # placas relevantes ficam à frente ou à direita (mão de direção brasileira)
+    k_pare: int = 2                    # quadros com "pare" na janela para iniciar a parada
+    quadros_parada: int = 30           # duração da parada obrigatória (~1 s a 30 FPS)
+    quadros_ignorar_pare: int = 90     # depois de parar, ignora "pare" até a placa sumir por ~3 s
 
 
 @dataclass
@@ -50,6 +59,8 @@ class Saida:
     direcao: float = 0.0               # [-1, 1], negativo = virar à esquerda
     desvio: float | None = None
     semaforo: str | None = None        # estado do semáforo relevante no quadro
+    placa: str | None = None           # tipo da placa relevante no quadro
+    limite_velocidade: int | None = None  # último limite de velocidade lido
     faixa: ResultadoFaixa | None = None
     deteccoes: list = field(default_factory=list)
     tempo_ms: dict = field(default_factory=dict)
@@ -64,6 +75,49 @@ class Decisor:
         self.parado = False
         self.sem_semaforo = 0
         self._erro_ant = None
+        self.hist_pare = deque(maxlen=self.cfg.janela)
+        self.parada_restante = 0
+        self.ignorar_pare = 0
+        self.limite_velocidade = None
+
+    def placa_relevante(self, deteccoes: list[Deteccao], w: int, h: int) -> str | None:
+        """Tipo da maior placa reconhecida à frente/à direita, ou None."""
+        c = self.cfg
+        melhores = []
+        for d in deteccoes:
+            if d.classe != "placa_transito" or not d.tipo or d.tipo == "desconhecida":
+                continue
+            if d.confianca < c.conf_placa:
+                continue
+            x1, y1, x2, y2 = d.caixa
+            if y2 - y1 < c.altura_min_placa_frac * h or not (c.regiao_placa[0] * w <= (x1 + x2) / 2 <= c.regiao_placa[1] * w):
+                continue
+            melhores.append(((y2 - y1) * d.conf_tipo, d.tipo))
+        return max(melhores)[1] if melhores else None
+
+    def atualizar_placa(self, tipo: str | None) -> bool:
+        """Atualiza a parada obrigatória da placa "pare" e o limite de velocidade; True = parar agora."""
+        from .placas import LIMITES
+
+        c = self.cfg
+        if tipo in LIMITES:
+            self.limite_velocidade = LIMITES[tipo]
+        if self.parada_restante > 0:
+            self.parada_restante -= 1
+            if self.parada_restante == 0:
+                self.ignorar_pare = c.quadros_ignorar_pare
+                self.hist_pare.clear()
+            return True
+        if self.ignorar_pare > 0:
+            # depois de cumprir a parada, a mesma placa continua à vista por alguns quadros:
+            # só volta a valer quando nenhuma placa "pare" aparecer por quadros_ignorar_pare quadros
+            self.ignorar_pare = c.quadros_ignorar_pare if tipo == "pare" else self.ignorar_pare - 1
+            return False
+        self.hist_pare.append(tipo == "pare")
+        if sum(self.hist_pare) >= c.k_pare:
+            self.parada_restante = c.quadros_parada - 1
+            return True
+        return False
 
     def semaforo_relevante(self, deteccoes: list[Deteccao], w: int, h: int) -> str | None:
         c = self.cfg
@@ -148,7 +202,8 @@ def cor_semaforo_hsv(recorte) -> str:
 
 class SistemaPercepcao:
     def __init__(self, pesos: str | None = None, detector_faixa: DetectorFaixa | None = None,
-                 cfg: ConfigDecisao | None = None, imgsz=640, device=None):
+                 cfg: ConfigDecisao | None = None, imgsz=640, device=None, pesos_placas: str | None = None,
+                 limiar_placas: float = 0.6):
         self.faixa = detector_faixa or DetectorFaixa()
         self.decisor = Decisor(cfg)
         self.imgsz = imgsz
@@ -157,6 +212,10 @@ class SistemaPercepcao:
         if pesos:
             from ultralytics import YOLO
             self.modelo = YOLO(pesos)
+        self.placas = None
+        if pesos_placas:
+            from .placas import ClassificadorPlacas
+            self.placas = ClassificadorPlacas(pesos_placas, limiar=limiar_placas, device=device)
 
     def detectar(self, bgr) -> list[Deteccao]:
         if self.modelo is None:
@@ -173,6 +232,10 @@ class SistemaPercepcao:
             else:
                 nome = COCO_PARA_PT.get(nome, nome)
             out.append(Deteccao(nome, float(b.conf), caixa))
+        if self.placas is not None:
+            placas = [d for d in out if d.classe == "placa_transito"]
+            for d, (tipo, conf) in zip(placas, self.placas(bgr, [d.caixa for d in placas])):
+                d.tipo, d.conf_tipo = tipo, conf
         return out
 
     def __call__(self, bgr) -> Saida:
@@ -184,8 +247,12 @@ class SistemaPercepcao:
         t2 = time.perf_counter()
         estado = self.decisor.semaforo_relevante(dets, w, h)
         comando = self.decisor.atualizar(estado)
+        placa = self.decisor.placa_relevante(dets, w, h)
+        if self.decisor.atualizar_placa(placa):
+            comando = "parar"
         direcao, erro = self.decisor.direcao(fx)
-        return Saida(comando=comando, direcao=direcao, desvio=erro, semaforo=estado, faixa=fx, deteccoes=dets,
+        return Saida(comando=comando, direcao=direcao, desvio=erro, semaforo=estado, placa=placa,
+                     limite_velocidade=self.decisor.limite_velocidade, faixa=fx, deteccoes=dets,
                      tempo_ms={"faixa": (t1 - t0) * 1000, "yolo": (t2 - t1) * 1000})
 
 
@@ -219,12 +286,19 @@ def desenhar_saida(bgr, s: Saida, titulo: str | None = None):
         x1, y1, x2, y2 = map(int, d.caixa)
         esp = 2 if d.classe in SEMAFOROS or d.classe == "placa_transito" else 1
         cv2.rectangle(out, (x1, y1), (x2, y2), cor, esp)
-        _rotulo(out, f"{d.classe} {d.confianca:.2f}", x1, y1 - 1, cor, 0.45)
+        texto = f"{d.classe} {d.confianca:.2f}"
+        if d.classe == "placa_transito" and d.tipo and d.tipo != "desconhecida":
+            texto = f"placa: {d.tipo} {d.conf_tipo:.2f}"
+        _rotulo(out, texto, x1, y1 - 1, cor, 0.45)
     h, w = out.shape[:2]
     faixa = out[:44].copy()
     out[:44] = (faixa * 0.08).astype(out.dtype)
     cor = {"parar": (60, 60, 255), "reduzir": (0, 210, 255), "seguir": (80, 220, 80)}[s.comando]
     txt = f"{s.comando.upper()}   direcao {s.direcao:+.2f}   semaforo: {s.semaforo or '-'}"
+    if s.placa:
+        txt += f"   placa: {s.placa}"
+    if s.limite_velocidade:
+        txt += f"   limite {s.limite_velocidade} km/h"
     cv2.putText(out, txt, (12, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, cor, 2, cv2.LINE_AA)
     if titulo:
         (tw, _), _ = cv2.getTextSize(titulo, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 1)

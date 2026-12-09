@@ -56,3 +56,40 @@ def test_semaforo_aceso_tem_prioridade_sobre_apagado():
     apagado = Deteccao("semaforo_apagado", 0.9, (600, 50, 640, 160))
     verde = Deteccao("semaforo_verde", 0.6, (700, 100, 720, 150))
     assert Decisor().semaforo_relevante([apagado, verde], W, H) == "verde"
+
+
+def _placa(tipo, conf=0.9, caixa=(900, 300, 960, 360)):
+    return Deteccao("placa_transito", 0.8, caixa, tipo=tipo, conf_tipo=conf)
+
+
+def test_placa_pare_gera_parada_temporaria_e_depois_libera():
+    d = Decisor(ConfigDecisao(quadros_parada=5, quadros_ignorar_pare=10))
+    paradas = []
+    for _ in range(20):
+        tipo = d.placa_relevante([_placa("pare")], W, H)
+        paradas.append(d.atualizar_placa(tipo))
+    assert paradas[0] is False and paradas[1] is True      # 2 quadros com "pare" iniciam a parada
+    assert sum(paradas) == 5                              # para por 5 quadros
+    assert paradas[-1] is False                            # depois ignora a mesma placa
+
+
+def test_placa_desconhecida_ou_a_esquerda_nao_conta():
+    d = Decisor()
+    assert d.placa_relevante([_placa("desconhecida")], W, H) is None
+    assert d.placa_relevante([_placa("pare", caixa=(20, 300, 80, 360))], W, H) is None
+    assert d.placa_relevante([_placa("pare", caixa=(900, 300, 905, 305))], W, H) is None
+
+
+def test_limite_de_velocidade_fica_memorizado():
+    d = Decisor()
+    d.atualizar_placa(d.placa_relevante([_placa("limite_60")], W, H))
+    d.atualizar_placa(None)
+    assert d.limite_velocidade == 60
+
+
+def test_pare_volta_a_valer_depois_que_a_placa_some():
+    d = Decisor(ConfigDecisao(quadros_parada=3, quadros_ignorar_pare=4))
+    seq = ["pare"] * 8 + [None] * 4 + ["pare"] * 3
+    res = [d.atualizar_placa(t) for t in seq]
+    assert sum(res[:12]) == 3          # uma parada só, mesmo com a placa visível por 8 quadros
+    assert any(res[12:])               # nova placa depois de sumir: para de novo

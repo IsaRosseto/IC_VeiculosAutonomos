@@ -186,7 +186,8 @@ def cmd_rodar(a):
 
     from percepcao.sistema import SistemaPercepcao, desenhar_saida
 
-    sis = SistemaPercepcao(a.pesos, imgsz=a.imgsz, device=a.device)
+    sis = SistemaPercepcao(a.pesos, imgsz=a.imgsz, device=a.device, pesos_placas=a.pesos_placas,
+                           limiar_placas=a.limiar_placas)
     titulo = a.titulo or (Path(a.pesos).name if a.pesos else "so faixa")
     fonte = Path(a.fonte)
     saida = Path(a.saida)
@@ -242,6 +243,38 @@ def cmd_rodar(a):
     if escritor:
         escritor.release()
     print(f"Saída: {saida}  |  log: {log_path}")
+
+
+def cmd_placas_preparar(a):
+    from percepcao.placas import preparar_gtsrb
+
+    print(preparar_gtsrb(a.origem, a.destino, a.frac_val, a.semente))
+
+
+def cmd_placas_treinar(a):
+    from ultralytics import YOLO
+
+    pesos = a.modelo
+    if a.pesos_dir and (Path(a.pesos_dir) / pesos).exists():
+        pesos = str(Path(a.pesos_dir) / pesos)
+    # fliplr=0: espelhar trocaria "vire à esquerda" por "vire à direita", "curva à esquerda" por "à direita" etc.
+    YOLO(pesos).train(data=str(Path(a.data).resolve()), epochs=a.epochs, imgsz=a.imgsz, batch=a.batch,
+                      device=a.device, workers=a.workers, project=str(Path(a.projeto).resolve()), name=a.nome,
+                      exist_ok=True, fliplr=0.0, seed=0, deterministic=True, patience=0)
+
+
+def cmd_placas_avaliar(a):
+    from percepcao.placas import ROTULOS_PLACAS, avaliar_teste
+
+    r = avaliar_teste(a.pesos, Path(a.data) / "test", imgsz=a.imgsz, limiar=a.limiar, device=a.device)
+    saida = Path(a.saida)
+    saida.mkdir(parents=True, exist_ok=True)
+    (saida / "avaliacao_gtsrb.json").write_text(json.dumps(r, indent=2, ensure_ascii=False))
+    print(f"Acurácia (teste oficial, {r['imagens']} imagens): {r['acuracia']:.4f} | macro {r['acuracia_macro']:.4f}")
+    print(f"Limiar {r['limiar']}: {r['fracao_aceita']:.3f} aceitas, acurácia nas aceitas {r['acuracia_aceitos']:.4f}")
+    piores = sorted(r["por_classe"].items(), key=lambda kv: kv[1]["acuracia"])[:5]
+    for nome, v in piores:
+        print(f"   {ROTULOS_PLACAS.get(nome, nome):<45} {v['acuracia']:.3f} (n={v['n']})")
 
 
 def main(argv=None):
@@ -336,6 +369,35 @@ def main(argv=None):
     s.add_argument("--saida", default=None)
     s.set_defaults(f=cmd_benchmark)
 
+    s = sub.add_parser("placas-preparar", help="organiza o GTSRB para o classificador de placas")
+    s.add_argument("--origem", required=True, help="pasta extraída do GTSRB (com Train/, Test/ e Test.csv)")
+    s.add_argument("--destino", default="data/placas_gtsrb")
+    s.add_argument("--frac-val", type=float, default=0.1)
+    s.add_argument("--semente", type=int, default=0)
+    s.set_defaults(f=cmd_placas_preparar)
+
+    s = sub.add_parser("placas-treinar", help="treina o classificador de tipo de placa (YOLO11n-cls)")
+    s.add_argument("--data", default="data/placas_gtsrb")
+    s.add_argument("--modelo", default="yolo11n-cls.pt")
+    s.add_argument("--pesos-dir", default=None)
+    s.add_argument("--epochs", type=int, default=15)
+    s.add_argument("--imgsz", type=int, default=64)
+    s.add_argument("--batch", type=int, default=128)
+    s.add_argument("--device", default=None)
+    s.add_argument("--workers", type=int, default=4)
+    s.add_argument("--projeto", default="runs/placas")
+    s.add_argument("--nome", default="yolo11n_cls_gtsrb")
+    s.set_defaults(f=cmd_placas_treinar)
+
+    s = sub.add_parser("placas-avaliar", help="acurácia do classificador no teste oficial do GTSRB")
+    s.add_argument("--pesos", required=True)
+    s.add_argument("--data", default="data/placas_gtsrb")
+    s.add_argument("--imgsz", type=int, default=64)
+    s.add_argument("--limiar", type=float, default=0.6)
+    s.add_argument("--device", default=None)
+    s.add_argument("--saida", default="../resultados/placas")
+    s.set_defaults(f=cmd_placas_avaliar)
+
     s = sub.add_parser("rodar", help="faixa + YOLO + decisão em um vídeo ou pasta de imagens")
     s.add_argument("--pesos", default=None)
     s.add_argument("--fonte", required=True)
@@ -343,6 +405,8 @@ def main(argv=None):
     s.add_argument("--imgsz", type=int, default=640)
     s.add_argument("--device", default=None)
     s.add_argument("--titulo", default=None, help="texto no canto superior direito")
+    s.add_argument("--pesos-placas", default=None, help="classificador de tipo de placa (ic.py placas-treinar)")
+    s.add_argument("--limiar-placas", type=float, default=0.6)
     s.add_argument("--independentes", action="store_true",
                    help="imagens sem relação entre si: zera a memória temporal a cada imagem")
     s.set_defaults(f=cmd_rodar)
