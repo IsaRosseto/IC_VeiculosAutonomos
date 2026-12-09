@@ -1,22 +1,28 @@
-# `deteccoes/` — exemplos do sistema integrado
+# `sistema_integrado/` — os módulos juntos em imagens reais
 
 [← resultados](../README.md)
 
-Saída do sistema integrado (`python ic.py rodar`) em 20 imagens reais de validação do BDD100K: módulo de faixa, detecção de objetos e decisão (seguir / reduzir / parar). Há duas versões das mesmas imagens:
+Saída do sistema integrado (`python ic.py rodar`) em 20 imagens reais de validação do BDD100K: faixa, objetos, cor do semáforo, tipo da placa e a decisão (seguir / reduzir / parar). Há duas versões das mesmas imagens:
 
-| Pasta | Modelo |
+| Pasta | Modelos |
 |---|---|
-| [`yolov10n_bdd/`](yolov10n_bdd/) | **YOLOv10n treinado no BDD100K** neste repositório ([treino](../deteccao/treino_bdd100k/README.md)); prevê a cor do semáforo diretamente |
+| [`yolov10n_bdd/`](yolov10n_bdd/) | **YOLOv10 treinado no BDD100K** ([treino](../deteccao/treino_bdd100k/README.md)) + classificador de cor do semáforo ([semáforos](../semaforos/README.md)) + classificador do tipo de placa ([placas](../placas/README.md)) + faixa geométrica |
 | [`yolo11m_coco/`](yolo11m_coco/) | YOLOv11m com pesos do COCO, sem treino no BDD100K; cor do semáforo por HSV |
 
-## YOLOv10n treinado no BDD100K
+## Sistema completo (YOLOv10 treinado + classificadores)
 
-![Mosaico YOLOv10n](mosaico_yolov10n_bdd.jpg)
+```bash
+python ic.py rodar --pesos ../resultados/deteccao/treino_bdd100k/v10n_s0/pesos/best.pt \
+    --pesos-cor ../resultados/semaforos/pesos/cor_semaforo.pt \
+    --pesos-placas ../resultados/placas/pesos/placas_44_classes.pt \
+    --fonte <pasta com as imagens> --saida ../resultados/sistema_integrado/yolov10n_bdd --independentes
+```
+
+![Mosaico](mosaico_yolov10n_bdd.jpg)
 
 - Comandos: **parar** nas imagens 2, 4 e 11; **seguir com verde** nas 5, 17 e 19.
-- O modelo detecta muito mais placas de trânsito que o COCO (que só conhece a placa de pare) e prevê a cor do semáforo sem classificador extra.
-- Erros visíveis: na 2, um semáforo **amarelo** aceso sai como **vermelho** (o amarelo é a classe mais fraca, AP50 = 0,076). Na 4, cena noturna com ofuscamento, há caixas de semáforo vermelho com confiança baixa (0,31–0,36) sobre luzes que provavelmente não são semáforos vermelhos. Na 11, um vermelho no alto à esquerda sai como verde com confiança baixa (0,35). A votação temporal e o filtro de posição reduzem o efeito desses erros em vídeo, mas não os eliminam.
-- Esses erros servem de exemplo para a discussão de limitações; o amarelo é tratado pelo classificador de cor em [`../semaforos/`](../semaforos/README.md).
+- O modelo treinado detecta muito mais placas de trânsito que os pesos do COCO, que só conhecem a placa de pare.
+- Erros visíveis: na 2, o semáforo amarelo aceso mais próximo sai como **vermelho**, a confusão mais comum entre cores ([semáforos](../semaforos/README.md)); na 4, cena noturna com ofuscamento, há caixas de semáforo com confiança baixa sobre luzes de rua. A votação temporal e o filtro de posição reduzem o efeito desses erros em vídeo, mas não os eliminam.
 
 ## YOLOv11m com pesos do COCO
 
