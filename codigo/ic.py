@@ -118,7 +118,7 @@ def cmd_avaliar(a):
             continue
         print(f"Avaliando {concl.parent.name} ...")
         r = validar(info["melhor"], a.data, imgsz=a.imgsz, batch=a.batch, device=a.device,
-                    projeto=saida / concl.parent.name, nome="val")
+                    projeto=(saida / concl.parent.name).resolve(), nome="val")
         r.update({k: info.get(k) for k in ("modelo", "semente", "arquitetura")})
         r["tempo_treino_s"] = info.get("tempo_treino_s") or info.get("duracao_s")
         destino.parent.mkdir(parents=True, exist_ok=True)
