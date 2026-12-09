@@ -5,7 +5,7 @@ from percepcao.placas import LIMITES, PLACAS, ROTULOS_PLACAS, recortar
 
 def test_tabela_de_placas():
     assert len(PLACAS) == 43 and PLACAS[14] == "pare" and PLACAS[13] == "de_a_preferencia"
-    assert set(ROTULOS_PLACAS) == set(PLACAS)
+    assert set(ROTULOS_PLACAS) == set(PLACAS) | {"outra"}
     assert all(k in PLACAS for k in LIMITES)
 
 

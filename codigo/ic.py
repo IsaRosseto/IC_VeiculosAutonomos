@@ -217,7 +217,8 @@ def cmd_rodar(a):
     escritor = None
     with open(log_path, "w", newline="") as f:
         log = csv.writer(f)
-        log.writerow(["quadro", "comando", "direcao", "desvio", "semaforo", "deteccoes", "faixa_ms", "yolo_ms"])
+        log.writerow(["quadro", "comando", "direcao", "desvio", "semaforo", "placa", "limite_velocidade",
+                      "deteccoes", "faixa_ms", "yolo_ms"])
         for nome, q in quadros:
             if q is None:
                 continue
@@ -230,7 +231,8 @@ def cmd_rodar(a):
                     sis(q)
             s = sis(q)
             log.writerow([nome, s.comando, f"{s.direcao:.4f}", "" if s.desvio is None else f"{s.desvio:.4f}",
-                          s.semaforo or "", len(s.deteccoes), f"{s.tempo_ms['faixa']:.1f}",
+                          s.semaforo or "", s.placa or "", s.limite_velocidade or "", len(s.deteccoes),
+                          f"{s.tempo_ms['faixa']:.1f}",
                           f"{s.tempo_ms['yolo']:.1f}"])
             vis = desenhar_saida(q, s, titulo)
             if pasta_imagens:
