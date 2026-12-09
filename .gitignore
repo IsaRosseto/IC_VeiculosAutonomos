@@ -17,3 +17,8 @@ codigo/wandb/
 # Sistema / editores
 .DS_Store
 Thumbs.db
+
+# Saídas locais da avaliação (os resultados finais vão para resultados/)
+codigo/resultados_*/
+runs/
+codigo/pesos_base/

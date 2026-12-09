@@ -1,0 +1,65 @@
+{
+  "metrica": "ap50",
+  "n_blocos": 13,
+  "alfa": 0.05,
+  "posto_medio": {
+    "v8n": 2.576923076923077,
+    "v10n": 1.4230769230769231,
+    "v11n": 3.5,
+    "26n": 2.5
+  },
+  "friedman": {
+    "estatistica": 18.300000000000004,
+    "p": 0.0003814233777950724
+  },
+  "wilcoxon": [
+    {
+      "a": "v8n",
+      "b": "v10n",
+      "diferenca_mediana": -0.00770727638537573,
+      "p": 0.00537109375,
+      "p_holm": 0.02685546875,
+      "significativo": true
+    },
+    {
+      "a": "v8n",
+      "b": "v11n",
+      "diferenca_mediana": 0.011090873953662289,
+      "p": 0.00537109375,
+      "p_holm": 0.02685546875,
+      "significativo": true
+    },
+    {
+      "a": "v8n",
+      "b": "26n",
+      "diferenca_mediana": -0.0019899101715741274,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "significativo": false
+    },
+    {
+      "a": "v10n",
+      "b": "v11n",
+      "diferenca_mediana": 0.02551823063935524,
+      "p": 0.00048828125,
+      "p_holm": 0.0029296875,
+      "significativo": true
+    },
+    {
+      "a": "v10n",
+      "b": "26n",
+      "diferenca_mediana": 0.013296925853974656,
+      "p": 0.05224609375,
+      "p_holm": 0.15673828125,
+      "significativo": false
+    },
+    {
+      "a": "v11n",
+      "b": "26n",
+      "diferenca_mediana": -0.004637336178243273,
+      "p": 0.203125,
+      "p_holm": 0.40625,
+      "significativo": false
+    }
+  ]
+}
