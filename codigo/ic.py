@@ -8,9 +8,9 @@ Exemplos (rodar de dentro de ``codigo/``):
     python ic.py treinar   --data ./data/bdd100k_pt/data_balanceado.yaml --modelos v8m v10m v11m 26m --sementes 0 1 2
     python ic.py avaliar   --data ./data/bdd100k_pt/data.yaml --runs runs/ic --saida resultados_finais
     python ic.py relatorio --saida resultados_finais
-    python ic.py faixa-sintetico --saida ../resultados/faixa_sintetico
-    python ic.py faixa-bdd --dataset ./data/bdd100k_pt --saida ../resultados/faixa_bdd
-    python ic.py benchmark --modelos v8m v10m v11m 26m --saida ../resultados/benchmark
+    python ic.py faixa-sintetico --saida ../resultados/faixas/geometrica_sintetico
+    python ic.py faixa-bdd --dataset ./data/bdd100k_pt --saida ../resultados/faixas/geometrica_bdd
+    python ic.py benchmark --modelos v8m v10m v11m 26m --saida ../resultados/deteccao/custo_computacional
     python ic.py rodar --pesos runs/ic/v11m_s0/weights/best.pt --fonte video.mp4 --saida saida.mp4
 """
 
@@ -279,6 +279,63 @@ def cmd_placas_avaliar(a):
         print(f"   {ROTULOS_PLACAS.get(nome, nome):<45} {v['acuracia']:.3f} (n={v['n']})")
 
 
+def _treinar_classificador(data, modelo, pesos_dir, epochs, imgsz, batch, device, workers, projeto, nome, fliplr):
+    from ultralytics import YOLO
+
+    pesos = modelo
+    if pesos_dir and (Path(pesos_dir) / pesos).exists():
+        pesos = str(Path(pesos_dir) / pesos)
+    YOLO(pesos).train(data=str(Path(data).resolve()), epochs=epochs, imgsz=imgsz, batch=batch, device=device,
+                      workers=workers, project=str(Path(projeto).resolve()), name=nome, exist_ok=True,
+                      fliplr=fliplr, seed=0, deterministic=True, patience=0)
+
+
+def cmd_semaforos_preparar(a):
+    from percepcao.semaforos.classificador import preparar_recortes
+
+    print(preparar_recortes(a.dataset, a.destino, a.max_por_classe, a.max_val_por_classe, a.lado_min))
+
+
+def cmd_semaforos_treinar(a):
+    _treinar_classificador(a.data, a.modelo, a.pesos_dir, a.epochs, a.imgsz, a.batch, a.device, a.workers,
+                           a.projeto, a.nome, fliplr=0.5)
+
+
+def cmd_semaforos_avaliar(a):
+    from percepcao.semaforos.classificador import acuracia_recortes, avaliar_cor_ponta_a_ponta
+
+    saida = Path(a.saida)
+    saida.mkdir(parents=True, exist_ok=True)
+    rec = acuracia_recortes(a.pesos_cor, Path(a.recortes) / "val")
+    (saida / "acuracia_recortes.json").write_text(json.dumps(rec, indent=2, ensure_ascii=False))
+    print(json.dumps({k: rec[k]["por_cor"] for k in ("classificador", "hsv")}, indent=2))
+    tab = avaliar_cor_ponta_a_ponta(a.pesos_detector, Path(a.dataset), a.pesos_cor, limite=a.limite, device=a.device)
+    (saida / "ap50_por_cor.json").write_text(json.dumps(tab, indent=2, ensure_ascii=False))
+    print(json.dumps(tab, indent=2))
+
+
+def cmd_faixas_seg_preparar(a):
+    from percepcao.faixas.segmentacao import preparar_dataset
+
+    print(preparar_dataset(a.dataset, a.json_treino, a.destino, a.n_treino, a.n_val))
+
+
+def cmd_faixas_seg_avaliar(a):
+    from percepcao.faixas.avaliacao import DETECTORES_BDD, avaliar_bdd
+    from percepcao.faixas.segmentacao import DetectorFaixaSeg
+
+    from ultralytics import YOLO
+
+    modelo = YOLO(a.pesos)
+    detectores = dict(DETECTORES_BDD)
+    detectores["segmentacao (YOLO11n-seg)"] = lambda: DetectorFaixaSeg(a.pesos, modelo=modelo, device=a.device)
+    saida = Path(a.saida)
+    saida.mkdir(parents=True, exist_ok=True)
+    df = avaliar_bdd(Path(a.dataset), detectores, limite=a.limite, exemplos=saida / "exemplos.jpg")
+    df.to_csv(saida / "faixa_bdd_comparacao.csv", index=False)
+    print(df.round(3).to_string(index=False))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -349,7 +406,7 @@ def main(argv=None):
     s.set_defaults(f=cmd_relatorio)
 
     s = sub.add_parser("faixa-sintetico", help="avaliação do módulo de faixa em cenas sintéticas")
-    s.add_argument("--saida", default="../resultados/faixa_sintetico")
+    s.add_argument("--saida", default="../resultados/faixas/geometrica_sintetico")
     s.add_argument("--n", type=int, default=300)
     s.add_argument("--sequencias", type=int, default=10)
     s.add_argument("--semente", type=int, default=0)
@@ -357,7 +414,7 @@ def main(argv=None):
 
     s = sub.add_parser("faixa-bdd", help="avaliação do módulo de faixa nas anotações do BDD100K")
     s.add_argument("--dataset", default="data/bdd100k_pt")
-    s.add_argument("--saida", default="../resultados/faixa_bdd")
+    s.add_argument("--saida", default="../resultados/faixas/geometrica_bdd")
     s.add_argument("--limite", type=int, default=2000)
     s.set_defaults(f=cmd_faixa_bdd)
 
@@ -399,6 +456,53 @@ def main(argv=None):
     s.add_argument("--device", default=None)
     s.add_argument("--saida", default="../resultados/placas")
     s.set_defaults(f=cmd_placas_avaliar)
+
+    s = sub.add_parser("semaforos-preparar", help="recorta os semáforos do BDD100K por cor (classificador de cor)")
+    s.add_argument("--dataset", default="data/bdd100k_pt")
+    s.add_argument("--destino", default="data/semaforos_cor")
+    s.add_argument("--max-por-classe", type=int, default=6000)
+    s.add_argument("--max-val-por-classe", type=int, default=1500)
+    s.add_argument("--lado-min", type=int, default=12)
+    s.set_defaults(f=cmd_semaforos_preparar)
+
+    s = sub.add_parser("semaforos-treinar", help="treina o classificador de cor do semáforo (YOLO11n-cls)")
+    s.add_argument("--data", default="data/semaforos_cor")
+    s.add_argument("--modelo", default="yolo11n-cls.pt")
+    s.add_argument("--pesos-dir", default=None)
+    s.add_argument("--epochs", type=int, default=15)
+    s.add_argument("--imgsz", type=int, default=64)
+    s.add_argument("--batch", type=int, default=128)
+    s.add_argument("--device", default=None)
+    s.add_argument("--workers", type=int, default=4)
+    s.add_argument("--projeto", default="runs/semaforos")
+    s.add_argument("--nome", default="yolo11n_cls_cor")
+    s.set_defaults(f=cmd_semaforos_treinar)
+
+    s = sub.add_parser("semaforos-avaliar", help="AP50 por cor: detector x HSV x classificador")
+    s.add_argument("--pesos-detector", required=True)
+    s.add_argument("--pesos-cor", required=True)
+    s.add_argument("--dataset", default="data/bdd100k_pt")
+    s.add_argument("--recortes", default="data/semaforos_cor")
+    s.add_argument("--limite", type=int, default=None, help="usar só as N primeiras imagens de validação")
+    s.add_argument("--device", default=None)
+    s.add_argument("--saida", default="../resultados/semaforos")
+    s.set_defaults(f=cmd_semaforos_avaliar)
+
+    s = sub.add_parser("faixas-seg-preparar", help="dataset de segmentação de faixa a partir das polilinhas do BDD100K")
+    s.add_argument("--dataset", default="data/bdd100k_pt")
+    s.add_argument("--json-treino", required=True, help="bdd100k_labels_images_train.json")
+    s.add_argument("--destino", default="data/faixas_seg")
+    s.add_argument("--n-treino", type=int, default=6000)
+    s.add_argument("--n-val", type=int, default=500)
+    s.set_defaults(f=cmd_faixas_seg_preparar)
+
+    s = sub.add_parser("faixas-seg-avaliar", help="compara geométrico x segmentação nas anotações de faixa do BDD100K")
+    s.add_argument("--pesos", required=True)
+    s.add_argument("--dataset", default="data/bdd100k_pt")
+    s.add_argument("--limite", type=int, default=2000)
+    s.add_argument("--device", default=None)
+    s.add_argument("--saida", default="../resultados/faixas/segmentacao_bdd")
+    s.set_defaults(f=cmd_faixas_seg_avaliar)
 
     s = sub.add_parser("rodar", help="faixa + YOLO + decisão em um vídeo ou pasta de imagens")
     s.add_argument("--pesos", default=None)

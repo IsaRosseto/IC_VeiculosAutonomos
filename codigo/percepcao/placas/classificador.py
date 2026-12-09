@@ -126,7 +126,7 @@ def recortar(bgr: np.ndarray, caixa, margem: float = MARGEM_GTSRB) -> np.ndarray
     a, b, c, d = max(0, a), max(0, b), min(w, c), min(h, d)
     if c - a < 4 or d - b < 4:
         return None
-    return bgr[b:d, a:c]
+    return bgr[b:d, a:c].copy()  # cópia: uma view manteria a imagem inteira na memória
 
 
 class ClassificadorPlacas:
