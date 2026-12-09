@@ -12,6 +12,7 @@
 
 | Pasta | Conteúdo | Análise |
 |---|---|---|
+| [`deteccoes/`](deteccoes/) | 20 imagens reais do BDD100K processadas pelo sistema integrado (faixa + semáforos + decisão) | [deteccoes/README.md](deteccoes/README.md) |
 | [`faixa_sintetico/`](faixa_sintetico/) | Módulo de faixa (clássico × proposto) em 8 cenários sintéticos e em sequências com oclusão | [docs/10](../docs/10-resultados-complementares.md#módulo-de-faixa) |
 | [`benchmark/`](benchmark/) | Parâmetros, GFLOPs e latência em CPU das 8 variantes (m e n) | [docs/10](../docs/10-resultados-complementares.md#custo-computacional) |
 

@@ -120,6 +120,9 @@ O [`sistema.py`](../codigo/percepcao/sistema.py) junta os dois módulos:
 - **Direção:** controlador PD sobre o erro `0,5·δ + 0,5·desvio_base`, saturado em [−1, 1].
 - **Parada:** só considera semáforos com confiança ≥ 0,45, altura ≥ 1,2% do quadro, na faixa central horizontal (15–85%) e acima de 65% da altura. Entre vários, vale o maior (mais próximo). O comando `parar` exige vermelho em 3 dos últimos 5 quadros; a liberação exige verde em 2 quadros ou 15 quadros sem semáforo relevante. Amarelo, ou um vermelho isolado, gera `reduzir`.
 
+- **Pesos sem treino no BDD100K:** com pesos do COCO (que têm uma única classe de semáforo), a cor é classificada por HSV no recorte da caixa (`cor_semaforo_hsv`) e as demais classes são mapeadas para o esquema em português. Isso permite testar o sistema antes do treino. Na escolha do semáforo relevante, um semáforo aceso tem prioridade sobre um apagado.
+- **Imagens:** `python ic.py rodar --fonte <pasta> --saida <pasta_saida> --independentes` salva uma imagem anotada por entrada (exemplos em [`resultados/deteccoes/`](../resultados/deteccoes/)).
+
 Todos esses limiares estão em `ConfigDecisao` e podem ser ajustados para a câmera da RoboRacer.
 
 ## Testes

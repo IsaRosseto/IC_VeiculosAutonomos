@@ -53,6 +53,34 @@ Tabelas por classe (AP50, Precision e Recall), figuras e referências em [docs/0
 
 ---
 
+## Exemplos de detecção
+
+### Modelos treinados (figuras do artigo)
+
+YOLOv8m (esquerda) e YOLOv10m (direita) treinados no BDD100K, no mesmo quadro e numa cena com chuva:
+
+| YOLOv8m | YOLOv10m |
+|---|---|
+| ![YOLOv8m](docs/artigo/figuras/fig2_yolov8m.png) | ![YOLOv10m](docs/artigo/figuras/fig2_yolov10m.png) |
+| ![YOLOv8m, chuva](docs/artigo/figuras/fig3_chuva_yolov8m.png) | ![YOLOv10m, chuva](docs/artigo/figuras/fig3_chuva_yolov10m.png) |
+
+### Sistema integrado: faixa + semáforos + decisão
+
+Saída do `python ic.py rodar` em imagens reais de validação do BDD100K. A faixa superior mostra o comando enviado ao controlador (seguir / reduzir / parar), o sinal de direção e o semáforo considerado relevante; as retas azul e laranja são as bordas da faixa.
+
+> Estas imagens usam o YOLOv11m **pré-treinado no COCO** (sem treino no BDD100K), com a cor do semáforo classificada por HSV. Mostram o sistema funcionando de ponta a ponta; com o `best.pt` treinado, o mesmo comando gera as imagens do modelo final. Detalhes e as 20 imagens em [`resultados/deteccoes/`](resultados/deteccoes/).
+
+| | |
+|---|---|
+| ![Parar: semáforo vermelho](resultados/deteccoes/yolo11m_coco/compare_011_bf054de4-025bb1c3.jpg) | ![Reduzir: semáforo amarelo à noite](resultados/deteccoes/yolo11m_coco/compare_002_b3599e04-6f80b3b7.jpg) |
+| **Parar:** dois semáforos vermelhos à frente | **Reduzir:** semáforo amarelo, cena noturna |
+| ![Seguir: semáforo verde](resultados/deteccoes/yolo11m_coco/compare_005_b8e63e55-1b48cdef.jpg) | ![Seguir: verde em avenida movimentada](resultados/deteccoes/yolo11m_coco/compare_017_c685aea9-bdeca101.jpg) |
+| **Seguir:** semáforo verde | **Seguir:** verde, com pedestres e veículos |
+| ![Faixa de dia](resultados/deteccoes/yolo11m_coco/compare_012_bfb97ec2-23a5c362.jpg) | ![Faixa à noite](resultados/deteccoes/yolo11m_coco/compare_014_c3639d96-b9928b16.jpg) |
+| Faixa e desvio lateral, de dia | Faixa e desvio lateral, à noite |
+
+---
+
 ## Situação do projeto
 
 | Etapa | Situação |
@@ -128,6 +156,7 @@ IC_VeiculosAutonomos/
 └── resultados/
     ├── README.md
     ├── anteriores/            ← primeiras execuções (abril/2026, só referência)
+    ├── deteccoes/             ← imagens do sistema integrado (faixa + semáforos + decisão)
     ├── faixa_sintetico/       ← avaliação do módulo de faixa
     └── benchmark/             ← parâmetros, GFLOPs e latência das 4 arquiteturas
 ```
