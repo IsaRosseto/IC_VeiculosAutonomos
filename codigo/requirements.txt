@@ -14,6 +14,7 @@ opencv-python>=4.8.0         # (5.1)
 numpy>=1.24.0
 pandas>=2.0.0
 pyyaml>=6.0
+ijson>=3.2                   # leitura em streaming do JSON de 1,5 GB do BDD100K
 Pillow>=10.0.0
 tqdm>=4.66.0
 

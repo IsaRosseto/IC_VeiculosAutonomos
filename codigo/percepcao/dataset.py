@@ -145,14 +145,36 @@ def _extrair_faixas(rotulos: list) -> list:
     return faixas
 
 
-def converter_split(json_path: Path, pasta_labels: Path, imagens_existentes: set | None = None,
-                    largura=LARGURA_PADRAO, altura=ALTURA_PADRAO, min_lado=2.0,
-                    guardar_faixas: bool = False) -> dict:
-    """Converte um JSON do BDD100K em arquivos .txt do YOLO."""
+def _ler_itens(json_path: Path):
+    """Itera sobre as imagens do JSON.
+
+    O JSON de treino do BDD100K tem ~1,5 GB; carregado inteiro com ``json.load``
+    ocupa perto de 10 GB de RAM. Com o pacote ``ijson`` instalado a leitura é
+    em streaming (memória constante); sem ele, cai no ``json.load``.
+    """
+    try:
+        import ijson
+    except ImportError:
+        ijson = None
+    if ijson is not None:
+        with open(json_path, "rb") as f:
+            primeiro = f.read(64).lstrip()[:1]
+        if primeiro == b"[":
+            with open(json_path, "rb") as f:
+                yield from ijson.items(f, "item", use_float=True)
+            return
     with open(json_path, encoding="utf-8") as f:
         dados = json.load(f)
     if isinstance(dados, dict) and "frames" in dados:
         dados = dados["frames"]
+    yield from dados
+
+
+def converter_split(json_path: Path, pasta_labels: Path, imagens_existentes: set | None = None,
+                    largura=LARGURA_PADRAO, altura=ALTURA_PADRAO, min_lado=2.0,
+                    guardar_faixas: bool = False) -> dict:
+    """Converte um JSON do BDD100K em arquivos .txt do YOLO."""
+    dados = _ler_itens(json_path)
 
     pasta_labels.mkdir(parents=True, exist_ok=True)
     contagem = Counter()
