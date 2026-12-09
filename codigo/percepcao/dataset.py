@@ -386,7 +386,8 @@ def baixar_kaggle(destino: Path, usuario: str | None = None, chave: str | None =
         req = urllib.request.Request(f"https://www.kaggle.com/api/v1/datasets/download/{dataset}")
         if usuario and chave:
             token = base64.b64encode(f"{usuario}:{chave}".encode()).decode()
-            req.add_header("Authorization", f"Basic {token}")
+            # não repassa a credencial no redirecionamento para a URL assinada do Google Storage
+            req.add_unredirected_header("Authorization", f"Basic {token}")
         parcial = zip_path.with_suffix(".part")
         with urllib.request.urlopen(req) as r, open(parcial, "wb") as f:
             total = int(r.headers.get("Content-Length", 0))
