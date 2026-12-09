@@ -53,5 +53,5 @@ python ic.py rodar --pesos yolo11m.pt --fonte <pasta com as imagens> \
 ## Observações
 
 - Decisões: **parar** na 11 (dois semáforos vermelhos à frente), **reduzir** na 2 (semáforo amarelo, à noite), seguir com **verde** na 5 e na 17. Na 4 e na 19 há semáforos verdes detectados, mas pequenos ou distantes demais para serem considerados relevantes.
-- **Faixa:** funciona bem em vias com marcação visível (3, 5, 12, 13, 14, 15). Falha quando a câmera pega o capô ou o painel do carro e reflexos (1, 4, 16), e em rampas e curvas fortes (10). Na RoboRacer a câmera é fixa, então basta configurar a ROI (`ParametrosFaixa`) uma vez para cortar o chassi. A avaliação quantitativa com as anotações do BDD100K é feita por `python ic.py faixa-bdd`.
+- **Faixa:** funciona bem em vias com marcação visível (3, 5, 12, 13, 14, 15). Falha quando a câmera pega o capô ou o painel do carro e reflexos (1, 4, 16), e em rampas e curvas fortes (10). A avaliação quantitativa está em [`../faixas/`](../faixas/README.md).
 - Tempo por imagem na CPU deste teste: ~12 ms para a faixa e ~140 ms para o YOLOv11m em 640 (ver `log.csv`).

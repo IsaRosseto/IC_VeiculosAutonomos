@@ -56,7 +56,7 @@ python ic.py relatorio --saida resultados_finais
 python ic.py faixa-sintetico --saida ../resultados/faixas/geometrica_sintetico
 python ic.py faixa-bdd --dataset ./data/bdd100k_pt --saida ../resultados/faixas/geometrica_bdd
 
-# 7. Custo computacional (na GPU e na CPU / placa embarcada)
+# 7. Custo computacional (na GPU e na CPU)
 python ic.py benchmark --device 0   --imgsz 640 --saida ../resultados/deteccao/custo_computacional
 python ic.py benchmark --device cpu --imgsz 640 320 --saida ../resultados/deteccao/custo_computacional
 
@@ -137,7 +137,7 @@ O [`sistema.py`](../codigo/percepcao/sistema.py) junta os dois módulos:
 
 - **Placas:** com `--pesos-placas`, cada caixa `placa_transito` é recortada e classificada por tipo ([`placas.py`](../codigo/percepcao/placas/classificador.py)). A placa **pare** (à frente ou à direita, altura ≥ 2% do quadro, em 2 dos últimos 5 quadros) gera `parar` por 30 quadros; a mesma placa só volta a valer depois de sumir de vista. Placas de **limite de velocidade** atualizam `limite_velocidade`. Treino e avaliação em [`resultados/placas/`](../resultados/placas/README.md).
 
-Todos esses limiares estão em `ConfigDecisao` e podem ser ajustados para a câmera da RoboRacer.
+Todos esses limiares estão em `ConfigDecisao`.
 
 ## Testes
 

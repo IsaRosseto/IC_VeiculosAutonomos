@@ -9,7 +9,7 @@ quadro → YOLOv10n (detecção) → caixa "placa_transito" → recorte → YOLO
 ```
 
 - **Pare:** gera o comando `parar` por ~1 s (30 quadros) e só volta a valer depois que a placa some de vista. Para disparar, a placa precisa aparecer em 2 dos últimos 5 quadros, ter altura ≥ 2% do quadro e estar à frente ou à direita.
-- **Limite de velocidade:** o valor fica memorizado e é enviado ao controlador (`limite_velocidade`).
+- **Limite de velocidade:** o valor fica memorizado na saída do sistema (`limite_velocidade`).
 - Os demais tipos aparecem na saída e no log (`placa`).
 
 ## Dados de treino
@@ -77,7 +77,7 @@ Pasta [`deteccoes_bdd/`](deteccoes_bdd/): as 11 imagens em que o classificador r
 
 ## Limitações e próximos passos
 
-- O GTSRB é alemão. A forma e a cor das placas brasileiras seguem o mesmo padrão, mas há diferenças (por exemplo, o texto "PARE" em vez de "STOP" e alguns pictogramas). Para a RoboRacer, o ideal é acrescentar algumas centenas de fotos das placas usadas na pista, rotuladas por tipo, e retreinar (`placas-treinar`). O pipeline já está pronto para isso: basta uma pasta por tipo em `data/placas_gtsrb/train/`.
+- O GTSRB é alemão. A forma e a cor das placas brasileiras seguem o mesmo padrão, mas há diferenças (por exemplo, o texto "PARE" em vez de "STOP" e alguns pictogramas). Um conjunto de placas brasileiras rotuladas por tipo, mesmo pequeno, poderia ser acrescentado com uma pasta por tipo em `data/placas_gtsrb/train/` e o mesmo `placas-treinar`.
 - A avaliação em placas reais do BDD100K é qualitativa e pequena, porque o BDD não rotula o tipo da placa.
 - O limite de velocidade só é lido de placas circulares (padrão europeu/brasileiro). As placas retangulares americanas ("SPEED LIMIT 30") caem em "outra".
 

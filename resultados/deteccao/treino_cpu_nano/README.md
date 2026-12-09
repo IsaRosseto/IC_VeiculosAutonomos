@@ -5,7 +5,7 @@
 Experimento complementar ao artigo: as quatro arquiteturas comparadas, em versão **nano**, treinadas no BDD100K real com o esquema de 13 classes em português, sob o mesmo protocolo. Foi feito numa máquina **sem GPU** (4 núcleos de CPU), por isso usa um subconjunto do treino e poucas épocas.
 
 > [!IMPORTANT]
-> Este **não** é o treino do artigo (versões "m", 70.000 imagens, 100 épocas, RTX 4060). O mAP fica bem abaixo porque o modelo é menor, viu 11% das imagens e treinou 6 épocas em vez de 100. Serve para (1) comparar as arquiteturas com dados reais e protocolo controlado, num regime de pouca computação, próximo ao de uma plataforma embarcada, e (2) validar o pipeline de ponta a ponta no BDD100K.
+> Este **não** é o treino do artigo (versões "m", 70.000 imagens, 100 épocas, RTX 4060). O mAP fica bem abaixo porque o modelo é menor, viu 11% das imagens e treinou 6 épocas em vez de 100. Serve para (1) comparar as arquiteturas com dados reais e protocolo controlado, num regime de pouca computação, e (2) validar o pipeline de ponta a ponta no BDD100K.
 
 ## Protocolo
 
