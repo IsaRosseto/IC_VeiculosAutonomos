@@ -8,7 +8,16 @@
 > [!WARNING]
 > **Nenhum resultado desta pasta é válido para a pesquisa.** O treino usou só 1,6% das imagens de treino, parou na época 13 de 100 e o YOLOv10m nunca foi treinado. Estes arquivos são mantidos como registro histórico e para diagnóstico. Detalhes nos [problemas 2 e 3](../docs/05-problemas-conhecidos.md#2-dataset-incompleto).
 
-## Conteúdo
+## Resultados do pipeline final
+
+| Pasta | Conteúdo | Análise |
+|---|---|---|
+| [`faixa_sintetico/`](faixa_sintetico/) | Módulo de faixa (clássico × proposto) em 8 cenários sintéticos e em sequências com oclusão | [docs/10](../docs/10-resultados-complementares.md#módulo-de-faixa) |
+| [`benchmark/`](benchmark/) | Parâmetros, GFLOPs e latência em CPU das 8 variantes (m e n) | [docs/10](../docs/10-resultados-complementares.md#custo-computacional) |
+
+Os resultados dos treinos no BDD100K devem ser gerados com `python ic.py avaliar` e `python ic.py relatorio` ([docs/09](../docs/09-pipeline-final.md)) e copiados para uma pasta nova aqui (por exemplo `treinos_finais/`), com `RESULTADOS.md`, os CSVs das tabelas, `estatistica.json` e a figura.
+
+## Conteúdo (primeiras execuções)
 
 ```
 resultados/
