@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+"""Linha de comando do pipeline final da IC.
+
+Exemplos (rodar de dentro de ``codigo/``):
+
+    python ic.py converter --origem ./bdd100k --destino ./data/bdd100k_pt
+    python ic.py sanidade  --data ./data/bdd100k_pt/data.yaml
+    python ic.py treinar   --data ./data/bdd100k_pt/data_balanceado.yaml --modelos v8m v10m v11m 26m --sementes 0 1 2
+    python ic.py avaliar   --data ./data/bdd100k_pt/data.yaml --runs runs/ic --saida resultados_finais
+    python ic.py relatorio --saida resultados_finais
+    python ic.py faixa-sintetico --saida ../resultados/faixa_sintetico
+    python ic.py faixa-bdd --dataset ./data/bdd100k_pt --saida ../resultados/faixa_bdd
+    python ic.py benchmark --modelos v8m v10m v11m 26m --saida ../resultados/benchmark
+    python ic.py rodar --pesos runs/ic/v11m_s0/weights/best.pt --fonte video.mp4 --saida saida.mp4
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI))
+
+from percepcao.treino import MODELOS, NOMES  # noqa: E402
+
+ORDEM = ["v8m", "v10m", "v11m", "26m", "v8n", "v10n", "v11n", "26n"]
+
+
+def cmd_converter(a):
+    from percepcao.dataset import converter_bdd100k
+
+    r = converter_bdd100k(a.origem, a.destino, modo_imagens=a.modo_imagens, balancear=not a.sem_balanceamento,
+                          alvo_balanceamento=a.alvo, max_repeticoes=a.max_rep)
+    for split, est in r["splits"].items():
+        print(f"\n[{split}] {est['imagens']} imagens com rótulo ({est['imagens_na_pasta']} na pasta, "
+              f"{est['imagens_sem_arquivo']} rótulos sem imagem) — imagens via {est['modo_imagens']}")
+        for c, n in est["instancias"].items():
+            print(f"   {c:<20} {n:>8}")
+    if "balanceamento" in r:
+        b = r["balanceamento"]
+        print(f"\nBalanceamento: fatores {b['fatores']}, {b['imagens_repetidas']} imagens repetidas, "
+              f"{b['total_entradas']} entradas na lista de treino")
+    treino = r["splits"]["train"]
+    if treino["imagens_na_pasta"] < 60000:
+        print(f"\n⚠ Só {treino['imagens_na_pasta']} imagens de treino na pasta (o BDD100K tem 70.000). "
+              "Confira a extração antes de treinar.")
+    print(f"\nPronto: {Path(a.destino) / 'data.yaml'}")
+
+
+def _protocolo(a):
+    from percepcao.treino import Protocolo
+
+    return Protocolo(epochs=a.epochs, batch=a.batch, imgsz=a.imgsz)
+
+
+def cmd_treinar(a):
+    from percepcao.treino import treinar
+
+    resumos = []
+    for semente in a.sementes:
+        for m in a.modelos:
+            print(f"\n=== {NOMES.get(m, m)} | semente {semente} ===")
+            r = treinar(m, a.data, semente, a.projeto, _protocolo(a), device=a.device, workers=a.workers,
+                        cache=a.cache, fraction=a.fraction, pesos_dir=a.pesos_dir, recomecar=a.recomecar)
+            resumos.append(r)
+            print(json.dumps({k: r.get(k) for k in ("status", "map50", "map50_95", "precision", "recall",
+                                                    "duracao_s")}, ensure_ascii=False))
+    Path(a.projeto).mkdir(parents=True, exist_ok=True)
+    (Path(a.projeto) / "resumo_treinos.json").write_text(json.dumps(resumos, indent=2, ensure_ascii=False))
+
+
+def cmd_sanidade(a):
+    """Treino curto com 5% dos dados: se o recall não sair de perto de zero, há erro de dados/configuração."""
+    from percepcao.treino import Protocolo, treinar
+
+    p = Protocolo(epochs=a.epochs, batch=a.batch, imgsz=a.imgsz)
+    r = treinar(a.modelo, a.data, 0, a.projeto, p, device=a.device, workers=a.workers, fraction=a.fraction,
+                sufixo="sanidade", pesos_dir=a.pesos_dir, recomecar=True)
+    ok = r.get("recall", 0) > 0.05 and r.get("map50", 0) > 0.05
+    print(f"\nSanidade: mAP50={r.get('map50', 0):.3f} recall={r.get('recall', 0):.3f} -> "
+          f"{'OK' if ok else 'FALHOU (verifique labels, data.yaml e imagens)'}")
+    sys.exit(0 if ok else 1)
+
+
+def cmd_avaliar(a):
+    from percepcao.avaliacao import validar
+
+    runs = Path(a.runs)
+    saida = Path(a.saida)
+    for concl in sorted(runs.glob("*/concluido.json")):
+        info = json.loads(concl.read_text())
+        if "sanidade" in concl.parent.name:
+            continue
+        destino = saida / concl.parent.name / "avaliacao.json"
+        if destino.exists() and not a.refazer:
+            print(f"(já avaliado) {concl.parent.name}")
+            continue
+        print(f"Avaliando {concl.parent.name} ...")
+        r = validar(info["melhor"], a.data, imgsz=a.imgsz, batch=a.batch, device=a.device,
+                    projeto=saida / concl.parent.name, nome="val")
+        r.update({k: info.get(k) for k in ("modelo", "semente", "arquitetura")})
+        r["tempo_treino_s"] = info.get("tempo_treino_s") or info.get("duracao_s")
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_text(json.dumps(r, indent=2, ensure_ascii=False))
+
+
+def cmd_relatorio(a):
+    from percepcao.avaliacao import gerar_relatorio
+
+    print(gerar_relatorio(Path(a.saida), ORDEM, NOMES))
+
+
+def cmd_faixa_sintetico(a):
+    import pandas as pd
+
+    from percepcao.avaliacao_faixa import DETECTORES_PADRAO, avaliar_sequencia, avaliar_sintetico
+
+    saida = Path(a.saida)
+    saida.mkdir(parents=True, exist_ok=True)
+    pd.set_option("display.width", 200)
+    quadro = avaliar_sintetico(DETECTORES_PADRAO, n=a.n, semente=a.semente)
+    quadro.to_csv(saida / "faixa_por_cenario.csv", index=False)
+    print(quadro.round(3).to_string(index=False))
+    seq = avaliar_sequencia(DETECTORES_PADRAO, n_seq=a.sequencias, semente=a.semente)
+    seq.to_csv(saida / "faixa_sequencias.csv", index=False)
+    print(seq.round(3).to_string(index=False))
+
+
+def cmd_faixa_bdd(a):
+    from percepcao.avaliacao_faixa import DETECTORES_PADRAO, avaliar_bdd
+
+    saida = Path(a.saida)
+    saida.mkdir(parents=True, exist_ok=True)
+    df = avaliar_bdd(Path(a.dataset), DETECTORES_PADRAO, limite=a.limite)
+    df.to_csv(saida / "faixa_bdd.csv", index=False)
+    print(df.round(3).to_string(index=False))
+
+
+def cmd_benchmark(a):
+    import pandas as pd
+
+    from percepcao.benchmark import medir
+
+    linhas = []
+    for m in a.modelos:
+        pesos = MODELOS.get(m, m)
+        if a.pesos_dir and (Path(a.pesos_dir) / pesos).exists():
+            pesos = str(Path(a.pesos_dir) / pesos)
+        for imgsz in a.imgsz:
+            r = medir(pesos, imgsz, a.device, a.repeticoes, threads=a.threads)
+            r["modelo"] = NOMES.get(m, m)
+            linhas.append(r)
+            print(r)
+    df = pd.DataFrame(linhas)
+    if a.saida:
+        Path(a.saida).mkdir(parents=True, exist_ok=True)
+        df.to_csv(Path(a.saida) / f"benchmark_{a.device}.csv", index=False)
+    print(df.to_string(index=False))
+
+
+def cmd_rodar(a):
+    import csv
+
+    import cv2
+
+    from percepcao.sistema import SistemaPercepcao, desenhar_saida
+
+    sis = SistemaPercepcao(a.pesos, imgsz=a.imgsz, device=a.device)
+    fonte = Path(a.fonte)
+    if fonte.is_dir():
+        quadros = (cv2.imread(str(p)) for p in sorted(fonte.glob("*.jpg")))
+        fps = 5
+    else:
+        cap = cv2.VideoCapture(str(fonte))
+        fps = cap.get(cv2.CAP_PROP_FPS) or 30
+
+        def _ler():
+            while True:
+                ok, q = cap.read()
+                if not ok:
+                    return
+                yield q
+        quadros = _ler()
+    escritor = None
+    with open(Path(a.saida).with_suffix(".csv"), "w", newline="") as f:
+        log = csv.writer(f)
+        log.writerow(["quadro", "comando", "direcao", "desvio", "semaforo", "faixa_ms", "yolo_ms"])
+        for i, q in enumerate(quadros):
+            if q is None:
+                continue
+            s = sis(q)
+            log.writerow([i, s.comando, f"{s.direcao:.4f}", "" if s.desvio is None else f"{s.desvio:.4f}",
+                          s.semaforo or "", f"{s.tempo_ms['faixa']:.1f}", f"{s.tempo_ms['yolo']:.1f}"])
+            vis = desenhar_saida(q, s)
+            if escritor is None:
+                h, w = vis.shape[:2]
+                escritor = cv2.VideoWriter(str(a.saida), cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
+            escritor.write(vis)
+    if escritor:
+        escritor.release()
+    print(f"Vídeo: {a.saida}  |  log: {Path(a.saida).with_suffix('.csv')}")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("converter", help="BDD100K JSON -> YOLO com classes em português")
+    s.add_argument("--origem", required=True)
+    s.add_argument("--destino", default="data/bdd100k_pt")
+    s.add_argument("--modo-imagens", default="auto", choices=["auto", "symlink", "hardlink", "copia"])
+    s.add_argument("--sem-balanceamento", action="store_true")
+    s.add_argument("--alvo", type=float, default=0.5, help="fração do nº de vermelhos que as raras devem atingir")
+    s.add_argument("--max-rep", type=int, default=4)
+    s.set_defaults(f=cmd_converter)
+
+    def comum_treino(s, epochs=100):
+        s.add_argument("--data", required=True)
+        s.add_argument("--projeto", default="runs/ic")
+        s.add_argument("--epochs", type=int, default=epochs)
+        s.add_argument("--batch", type=int, default=16)
+        s.add_argument("--imgsz", type=int, default=640)
+        s.add_argument("--device", default=None)
+        s.add_argument("--workers", type=int, default=None)
+        s.add_argument("--pesos-dir", default=None, help="pasta com os .pt pré-treinados (opcional)")
+
+    s = sub.add_parser("treinar", help="treina as arquiteturas com protocolo idêntico")
+    comum_treino(s)
+    s.add_argument("--modelos", nargs="+", default=["v8m", "v10m", "v11m", "26m"], choices=list(MODELOS))
+    s.add_argument("--sementes", nargs="+", type=int, default=[0])
+    s.add_argument("--cache", default=False, help="False, ram ou disk")
+    s.add_argument("--fraction", type=float, default=1.0)
+    s.add_argument("--recomecar", action="store_true", help="apaga runs anteriores com o mesmo nome")
+    s.set_defaults(f=cmd_treinar)
+
+    s = sub.add_parser("sanidade", help="treino curto para detectar erro de dados antes do treino longo")
+    comum_treino(s, epochs=3)
+    s.add_argument("--modelo", default="v11n", choices=list(MODELOS))
+    s.add_argument("--fraction", type=float, default=0.05)
+    s.set_defaults(f=cmd_sanidade)
+
+    s = sub.add_parser("avaliar", help="valida todos os best.pt e salva métricas por classe")
+    s.add_argument("--data", required=True)
+    s.add_argument("--runs", default="runs/ic")
+    s.add_argument("--saida", default="resultados_finais")
+    s.add_argument("--imgsz", type=int, default=640)
+    s.add_argument("--batch", type=int, default=16)
+    s.add_argument("--device", default=None)
+    s.add_argument("--refazer", action="store_true")
+    s.set_defaults(f=cmd_avaliar)
+
+    s = sub.add_parser("relatorio", help="gera Tabelas I-IV, figura e testes estatísticos")
+    s.add_argument("--saida", default="resultados_finais")
+    s.set_defaults(f=cmd_relatorio)
+
+    s = sub.add_parser("faixa-sintetico", help="avaliação do módulo de faixa em cenas sintéticas")
+    s.add_argument("--saida", default="../resultados/faixa_sintetico")
+    s.add_argument("--n", type=int, default=300)
+    s.add_argument("--sequencias", type=int, default=10)
+    s.add_argument("--semente", type=int, default=0)
+    s.set_defaults(f=cmd_faixa_sintetico)
+
+    s = sub.add_parser("faixa-bdd", help="avaliação do módulo de faixa nas anotações do BDD100K")
+    s.add_argument("--dataset", default="data/bdd100k_pt")
+    s.add_argument("--saida", default="../resultados/faixa_bdd")
+    s.add_argument("--limite", type=int, default=2000)
+    s.set_defaults(f=cmd_faixa_bdd)
+
+    s = sub.add_parser("benchmark", help="parâmetros, GFLOPs e latência de cada arquitetura")
+    s.add_argument("--modelos", nargs="+", default=["v8m", "v10m", "v11m", "26m"], choices=list(MODELOS))
+    s.add_argument("--imgsz", nargs="+", type=int, default=[640])
+    s.add_argument("--device", default="cpu")
+    s.add_argument("--repeticoes", type=int, default=30)
+    s.add_argument("--threads", type=int, default=None)
+    s.add_argument("--pesos-dir", default=None)
+    s.add_argument("--saida", default=None)
+    s.set_defaults(f=cmd_benchmark)
+
+    s = sub.add_parser("rodar", help="faixa + YOLO + decisão em um vídeo ou pasta de imagens")
+    s.add_argument("--pesos", default=None)
+    s.add_argument("--fonte", required=True)
+    s.add_argument("--saida", default="saida.mp4")
+    s.add_argument("--imgsz", type=int, default=640)
+    s.add_argument("--device", default=None)
+    s.set_defaults(f=cmd_rodar)
+
+    a = p.parse_args(argv)
+    if getattr(a, "cache", None) in ("False", "false", "0"):
+        a.cache = False
+    a.f(a)
+
+
+if __name__ == "__main__":
+    main()
