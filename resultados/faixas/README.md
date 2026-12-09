@@ -106,3 +106,30 @@ Numa pista reta, o ponto de fuga só se move com a **guinada** do veículo, não
 - Mesmo assim, **o desempenho absoluto é baixo para os dois**: cerca de um terço das imagens com a borda dentro de 30 px. Em cenas urbanas do BDD100K, com carros à frente, faixas apagadas, cruzamentos e reflexo no para-brisa, Canny + Hough tem um limite claro. Isso motivou o módulo aprendido da seção seguinte.
 - Cortar o capô da ROI melhora pouco aqui, porque o capô de cada carro do BDD tem uma altura diferente.
 
+
+## Segmentação das marcações + ajuste geométrico (BDD100K)
+
+O ajuste geométrico depende de que as bordas encontradas pertençam à faixa. Na versão com segmentação, uma rede YOLO11n-seg encontra os pixels de marcação e o mesmo ajuste do método proposto (Hough, ajuste por lado, δ e desvio de base) é feito sobre essa máscara, no lugar das bordas do Canny.
+
+**Treino.** As anotações de faixa do BDD100K são polilinhas; cada polilinha paralela à via (sem faixa de pedestre) virou um polígono com espessura de 3 px no topo a 18 px na base da imagem, acompanhando a perspectiva. Treino com 6.000 imagens do treino do BDD100K com faixa anotada, 6 épocas, 640×640, SGD; acompanhamento com 500 imagens da validação **fora** da amostra de avaliação. mAP50 da máscara na validação de acompanhamento: 0,320. Curvas em [`segmentacao_bdd/treino/`](segmentacao_bdd/treino/); pesos em [`segmentacao_bdd/pesos/faixas_seg.pt`](segmentacao_bdd/pesos/faixas_seg.pt).
+
+**Avaliação.** Mesmas 861 imagens e mesmas métricas da seção anterior. Arquivo: [`segmentacao_bdd/faixa_bdd_comparacao.csv`](segmentacao_bdd/faixa_bdd_comparacao.csv).
+
+| Método | Dois lados | Erro δ médio | Erro δ mediano | Acerto δ (< 0,05) | Erro do centro | Erro da borda, mediana (px) | Acerto da borda (< 30 px) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Clássico | **0,900** | 0,207 | 0,099 | 0,293 | 0,122 | 93,9 | 0,210 |
+| Proposto | 0,741 | 0,155 | 0,072 | 0,310 | 0,102 | 58,5 | 0,321 |
+| **Segmentação** | 0,872 | **0,040** | **0,015** | **0,712** | **0,045** | **22,6** | **0,613** |
+
+![Clássico, proposto e segmentação no BDD100K (verde = anotação)](segmentacao_bdd/comparacao.jpg)
+
+- A segmentação acerta δ (erro < 0,05) em **71%** das imagens, contra 29–31% dos métodos geométricos, e o erro mediano da borda cai de 58–94 px para **23 px**.
+- Ela encontra os dois lados quase tão frequentemente quanto o clássico (87% contra 90%), mas com bordas corretas: a rede aprende a ignorar carros, sombras, meio-fio e capô, que o Canny transforma em candidatos a faixa.
+- O ajuste geométrico continua sendo o mesmo; a diferença entre as linhas "proposto" e "segmentação" mede só o efeito de trocar as bordas do Canny pela máscara aprendida.
+
+```bash
+cd codigo
+python ic.py faixas-seg-preparar --json-treino bdd100k/bdd100k_labels_release/bdd100k/labels/bdd100k_labels_images_train.json
+python ic.py faixas-seg-treinar
+python ic.py faixas-seg-avaliar --pesos ../resultados/faixas/segmentacao_bdd/pesos/faixas_seg.pt
+```
