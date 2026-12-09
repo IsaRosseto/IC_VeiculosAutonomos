@@ -63,7 +63,22 @@ def _ignorar(caminho: Path) -> bool:
 
 
 def _tem_jpg(pasta: Path) -> bool:
-    return any(pasta.glob("*.jpg"))
+    return next(pasta.rglob("*.jpg"), None) is not None
+
+
+def mapear_imagens(pasta: Path) -> dict:
+    """Nome do arquivo -> caminho, buscando também em subpastas.
+
+    No arquivo do Kaggle (solesensei/bdd100k), as 70.000 imagens de treino não
+    estão todas em ``images/100k/train``: 68.844 delas estão nas subpastas
+    ``trainA``, ``trainB``, ``testA`` e ``testB``, e só 1.156 ficam soltas na
+    pasta. Uma busca não recursiva encontra apenas essas 1.156 (1,6% do treino),
+    que é a origem do problema 2 de docs/05-problemas-conhecidos.md.
+    """
+    mapa = {}
+    for p in sorted(pasta.rglob("*.jpg")):
+        mapa.setdefault(p.name, p)
+    return mapa
 
 
 def localizar_dataset(origem: Path) -> dict:
@@ -96,30 +111,36 @@ def localizar_dataset(origem: Path) -> dict:
 # ---------------------------------------------------------------------------
 # Conversão
 # ---------------------------------------------------------------------------
-def _ligar_imagens(src: Path, dst: Path, modo: str = "auto") -> str:
-    """Disponibiliza ``src`` em ``dst`` (link simbólico relativo, hardlink ou cópia)."""
+def _ligar_imagens(mapa: dict, dst: Path, modo: str = "auto") -> str:
+    """Cria ``dst/<nome>.jpg`` para cada imagem do mapa (link simbólico relativo, hardlink ou cópia).
+
+    Os links são por arquivo, e não da pasta inteira, porque as imagens podem
+    estar espalhadas em subpastas (ver ``mapear_imagens``).
+    """
     if dst.is_symlink() or dst.is_file():
         dst.unlink()
     elif dst.is_dir():
         shutil.rmtree(dst)
-    dst.parent.mkdir(parents=True, exist_ok=True)
-
-    if modo in ("auto", "symlink"):
-        try:
-            os.symlink(os.path.relpath(src.resolve(), dst.parent.resolve()), dst, target_is_directory=True)
-            return "symlink"
-        except OSError:
-            if modo == "symlink":
-                raise
     dst.mkdir(parents=True)
-    usou = "hardlink"
-    for img in src.glob("*.jpg"):
-        alvo = dst / img.name
-        if modo in ("auto", "hardlink") and usou == "hardlink":
+    usou = "symlink" if modo in ("auto", "symlink") else ("hardlink" if modo == "hardlink" else "copia")
+    base = dst.resolve()
+    for nome, img in mapa.items():
+        alvo = dst / nome
+        if usou == "symlink":
+            try:
+                os.symlink(os.path.relpath(img.resolve(), base), alvo)
+                continue
+            except OSError:
+                if modo == "symlink":
+                    raise
+                usou = "hardlink"
+        if usou == "hardlink":
             try:
                 os.link(img, alvo)
                 continue
             except OSError:
+                if modo == "hardlink":
+                    raise
                 usou = "copia"
         shutil.copy2(img, alvo)
     return usou
@@ -140,6 +161,7 @@ def _extrair_faixas(rotulos: list) -> list:
                 faixas.append({
                     "categoria": cat,
                     "direcao": attrs.get("laneDirection", ""),
+                    "tipo": attrs.get("laneType", ""),
                     "pontos": [[float(v[0]), float(v[1])] for v in verts],
                 })
     return faixas
@@ -308,7 +330,8 @@ def converter_bdd100k(origem: Path, destino: Path, modo_imagens="auto", balancea
     resumo = {"origem": {k: str(v) for k, v in caminhos.items()}, "splits": {}}
     for split in SPLITS:
         imagens = caminhos[f"{split}_imagens"]
-        existentes = {p.name for p in imagens.glob("*.jpg")}
+        mapa = mapear_imagens(imagens)
+        existentes = set(mapa)
         pasta_labels = destino / "labels" / split
         if pasta_labels.exists():
             shutil.rmtree(pasta_labels)
@@ -317,7 +340,7 @@ def converter_bdd100k(origem: Path, destino: Path, modo_imagens="auto", balancea
         faixas = est.pop("faixas")
         if faixas:
             (destino / "faixas_val.json").write_text(json.dumps(faixas))
-        est["modo_imagens"] = _ligar_imagens(imagens, destino / "images" / split, modo_imagens)
+        est["modo_imagens"] = _ligar_imagens(mapa, destino / "images" / split, modo_imagens)
         est["imagens_na_pasta"] = len(existentes)
         resumo["splits"][split] = est
         escrever_lista(destino, split)

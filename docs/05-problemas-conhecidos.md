@@ -13,7 +13,7 @@ O código roda, mas tem os problemas abaixo. Cada um tem um prompt pronto para c
 | # | Gravidade | Problema | Onde | Status |
 |---|---|---|---|---|
 | [1](#1-caminhos-absolutos) | 🔴 Crítico | Caminhos absolutos em `data.yaml`, nos symlinks e nos checkpoints | `train.py` → `create_data_yaml`, `link_images` | ✅ Resolvido no `ic.py` |
-| [2](#2-dataset-incompleto) | 🔴 Crítico | Dataset incompleto: 1.160 de 70.000 imagens de treino | dados locais | ⚠️ Mitigado: `ic.py converter` avisa e `ic.py sanidade` detecta |
+| [2](#2-dataset-incompleto) | 🔴 Crítico | Dataset incompleto: 1.160 de 70.000 imagens de treino | busca de imagens não recursiva | ✅ Resolvido no `ic.py` (causa: subpastas `trainA/trainB/testA/testB` do arquivo do Kaggle) |
 | [3](#3-resultados-inválidos) | 🔴 Crítico | Resultados inválidos: mAP50 0,17, recall 0,003, v10 não treinado | `runs/`, `check_and_resume` | ⚠️ Mitigado: `ic.py sanidade` antes do treino longo |
 | [4](#4-total_mem) | 🔴 Crítico | `total_mem` não existe (o certo é `total_memory`): crash em máquina com GPU | `scripts/train_yolo.py:83-84` | ✅ Resolvido |
 | [5](#5-cache-em-ram) | 🟠 Alto | `cache="ram"` e `workers=12` fixos: falta de RAM com o dataset completo | `train.py:550,553,589,633,643` / `scripts/train_yolo.py:308` | ✅ Resolvido no `ic.py` (`--cache`, `--workers`) |
@@ -48,6 +48,8 @@ Exemplo real em [`resultados/anteriores/treino_yolov8m/args.yaml`](../resultados
 Só 1.160 imagens de treino foram extraídas, contra cerca de 70.000 esperadas. A validação tem as 10.000. O modelo treinou com cerca de **1,6%** dos dados. As labels `.txt` foram geradas para as 70 mil imagens (a partir do JSON), então a conversão não acusou nada.
 
 Como conferir: veja [Instalação → Extração](02-instalacao.md#extração).
+
+**Causa encontrada (dezembro/2026):** no arquivo do Kaggle (`solesensei/solesensei_bdd100k`), as 70.000 imagens de treino estão distribuídas em `images/100k/train/` (1.156 imagens) e nas subpastas `trainA/` (37.216), `trainB/` (24.750), `testA/` (4.130) e `testB/` (2.748), todas dentro de `train/`. O código preliminar só procurava `*.jpg` direto em `train/` e achava só essas 1.156 (o registro original fala em 1.160). A extração estava correta; a busca é que não descia nas subpastas. O `ic.py converter` busca de forma recursiva e encontra as 70.000.
 
 ### 3. Resultados inválidos
 
@@ -113,6 +115,7 @@ Resolvido com o `README.md` da raiz e a pasta `docs/`. Falta manter a documenta�
 | 2026-10 | — | README atualizado com o artigo SICFEI (resultados finais) em `docs/08-artigo-sicfei.md` | — |
 | 2026-12 | 4 | `total_mem` → `total_memory` em `scripts/train_yolo.py` | — |
 | 2026-12 | 1, 5–13 | Pipeline final `codigo/ic.py` + `codigo/percepcao/`, com testes | — |
+| 2026-12 | 2 | Causa do dataset incompleto: imagens em subpastas de `train/`. Busca recursiva no `ic.py converter` | — |
 | 2026-12 | — | Novo: labels da validação não eram encontrados quando `images/val` é link simbólico (o Ultralytics resolve o link). Corrigido com listas `train.txt`/`val.txt` | — |
 
 ---

@@ -47,6 +47,9 @@ def test_conversao_completa(tmp_path):
     assert r["splits"]["train"]["imagens"] == 20
     assert len(list((destino / "labels" / "train").glob("*.txt"))) == 20
     assert (destino / "images" / "train" / "train_0000.jpg").exists()
+    # imagens em subpastas (trainA/trainB) também são encontradas
+    assert (destino / "images" / "train" / "train_0001.jpg").exists()
+    assert r["splits"]["train"]["imagens_sem_arquivo"] == 0
     dados = yaml.safe_load((destino / "data.yaml").read_text())
     assert "path" not in dados and dados["nc"] == 13
     assert dados["val"] == "val.txt" and (destino / "val.txt").read_text().count(".jpg") == 6

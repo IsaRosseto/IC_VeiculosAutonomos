@@ -45,7 +45,10 @@ def gerar(raiz: Path, n_train=40, n_val=12, w=1280, h=720, semente=0) -> Path:
             rotulos.append({"category": "lane/single white", "attributes": {"laneDirection": "parallel"},
                             "poly2d": [{"vertices": [[1080, h], [680, h // 2 + 20]], "types": "LL", "closed": False}]})
             nome = f"{split}_{i:04d}.jpg"
-            cv2.imwrite(str(pasta / nome), img)
+            # como no arquivo do Kaggle: parte das imagens de treino em subpastas trainA/trainB
+            sub = pasta / ("trainA" if i % 3 == 1 else "trainB") if split == "train" and i % 3 else pasta
+            sub.mkdir(exist_ok=True)
+            cv2.imwrite(str(sub / nome), img)
             itens.append({"name": nome, "attributes": {"weather": "clear"}, "labels": rotulos})
         (lab / f"bdd100k_labels_images_{split}.json").write_text(json.dumps(itens))
     # pasta 10k que NÃO deve ser escolhida
