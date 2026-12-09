@@ -31,6 +31,7 @@ class ParametrosFaixa:
     roi_topo: float = 0.50          # fração da altura onde começa a ROI
     roi_topo_largura: float = 0.60  # largura do topo do trapézio (fração da largura)
     roi_base_margem: float = 0.0    # margem lateral da base do trapézio
+    roi_base: float = 1.0           # fração da altura onde termina a ROI (< 1 corta o capô do veículo)
     usar_cor: bool = True
     canny_auto: bool = True
     canny_baixo: int = 50
@@ -68,7 +69,8 @@ def mascara_roi(h: int, w: int, p: ParametrosFaixa) -> np.ndarray:
     topo = int(h * p.roi_topo)
     meia = p.roi_topo_largura * w / 2
     margem = p.roi_base_margem * w
-    poly = np.array([[(margem, h), (w / 2 - meia, topo), (w / 2 + meia, topo), (w - margem, h)]], np.int32)
+    base = int(h * p.roi_base)
+    poly = np.array([[(margem, base), (w / 2 - meia, topo), (w / 2 + meia, topo), (w - margem, base)]], np.int32)
     m = np.zeros((h, w), np.uint8)
     cv2.fillPoly(m, poly, 255)
     return m

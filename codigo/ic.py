@@ -130,11 +130,11 @@ def cmd_faixa_sintetico(a):
 
 
 def cmd_faixa_bdd(a):
-    from percepcao.avaliacao_faixa import DETECTORES_PADRAO, avaliar_bdd
+    from percepcao.avaliacao_faixa import DETECTORES_BDD, avaliar_bdd
 
     saida = Path(a.saida)
     saida.mkdir(parents=True, exist_ok=True)
-    df = avaliar_bdd(Path(a.dataset), DETECTORES_PADRAO, limite=a.limite)
+    df = avaliar_bdd(Path(a.dataset), DETECTORES_BDD, limite=a.limite, exemplos=saida / "exemplos.jpg")
     df.to_csv(saida / "faixa_bdd.csv", index=False)
     print(df.round(3).to_string(index=False))
 

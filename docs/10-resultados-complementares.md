@@ -4,7 +4,7 @@
 
 ---
 
-Resultados obtidos com o pipeline final, sem depender do BDD100K: o módulo de faixa em cenas sintéticas e o custo computacional das arquiteturas. Os CSVs estão em [`resultados/faixa_sintetico/`](../resultados/faixa_sintetico/) e [`resultados/benchmark/`](../resultados/benchmark/).
+Resultados obtidos com o pipeline final que não dependem de treino em GPU: o módulo de faixa em cenas sintéticas e em imagens reais do BDD100K, e o custo computacional das arquiteturas. Os CSVs estão em [`resultados/faixa_sintetico/`](../resultados/faixa_sintetico/) e [`resultados/benchmark/`](../resultados/benchmark/).
 
 > [!IMPORTANT]
 > As cenas de faixa são **sintéticas** (geradas por projeção de câmera pinhole, com verdade de campo exata). Elas medem o comportamento do algoritmo em condições controladas, mas não substituem a avaliação em imagens reais: o comando `python ic.py faixa-bdd` faz essa avaliação com as anotações de faixa do BDD100K.
@@ -73,6 +73,29 @@ A retenção temporal mantém o sinal durante as oclusões, e a média móvel re
 
 Numa pista reta, o ponto de fuga só se move com a **guinada** do veículo, não com o **deslocamento lateral** (verificado em `testes/test_faixa.py`). Um veículo paralelo à pista, mas fora do centro, tem δ = 0 pela Eq. (1). Por isso o sistema integrado usa δ (ângulo) e o desvio de base (posição) juntos. Vale citar isso no relatório final como limitação da formulação original e como motivo da modificação.
 
+## Módulo de faixa no BDD100K (imagens reais)
+
+`python ic.py faixa-bdd --limite 2000`: 2.000 imagens sorteadas da validação (semente 0). Destas, **861** têm as duas bordas da faixa do veículo anotadas e entram na avaliação. Arquivos em [`resultados/faixa_bdd/`](../resultados/faixa_bdd/).
+
+**Verdade de campo.** Para cada imagem, entre as marcações anotadas como paralelas à via (sem faixa de pedestre), ficam só as íngremes na imagem (|dx/dy| < 2,5) que chegam à parte de baixo (abaixo de 0,6·h). A borda esquerda é a mais próxima do centro pela esquerda e a direita, a mais próxima pela direita. Tudo é medido na linha y = 0,8·h, acima do capô. As anotações do BDD marcam os dois lados da pintura e incluem meio-fio, então a verdade de campo tem alguns pixels de incerteza.
+
+| Detector | Dois lados detectados | Erro δ médio | Erro δ mediano | Acerto δ (< 0,05) | Erro do centro (médio) | Erro da borda, mediana (px) | Acerto da borda (< 30 px) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Clássico (artigo) | **0,900** | 0,207 | 0,099 | 0,293 | 0,122 | 93,9 | 0,210 |
+| Proposto | 0,741 | 0,155 | 0,072 | 0,310 | **0,102** | 58,5 | 0,321 |
+| Proposto, ROI sem capô | 0,739 | **0,143** | **0,061** | **0,337** | 0,103 | **58,1** | **0,329** |
+
+"Acerto" é a fração das 861 imagens com o erro abaixo do limiar, contando como erro as imagens sem detecção. Na variante "sem capô", a ROI termina em 85% da altura. Esse valor foi fixado antes, sem ajuste nestes dados.
+
+![Exemplos no BDD100K: verde = anotação, azul/laranja = detecção](../resultados/faixa_bdd/exemplos.jpg)
+
+**Leitura:**
+
+- Nas imagens reais, o detector proposto erra menos: erro mediano da borda de 94 para 58 px e de δ de 0,099 para 0,061.
+- O clássico "encontra" as duas bordas com mais frequência (90% contra 74%), mas muitas são bordas falsas (carros, sombras, meio-fio, capô). Só 21% das bordas dele ficam a menos de 30 px da anotação, contra 33% do proposto. Deixar de responder é melhor do que responder errado, porque nos quadros sem detecção a retenção temporal mantém a última estimativa válida.
+- Mesmo assim, **o desempenho absoluto é baixo para os dois**: cerca de um terço das imagens com a borda dentro de 30 px. Em cenas urbanas do BDD100K, com carros à frente, faixas apagadas, cruzamentos e reflexo no para-brisa, Canny + Hough tem um limite claro. Para a pista da RoboRacer (marcação contínua, fundo uniforme, câmera fixa) o cenário se aproxima mais das cenas sintéticas. Para vias reais, o caminho é um módulo de faixa aprendido, como segmentação de faixa ou área dirigível do próprio BDD100K. Fica como trabalho futuro.
+- Cortar o capô da ROI melhora pouco aqui, porque o capô de cada carro do BDD tem uma altura diferente. Na RoboRacer, com a câmera fixa, esse corte é calibrado uma vez.
+
 ## Custo computacional
 
 CPU Intel Xeon 2,3 GHz (3 threads), imagem de 1280×720 redimensionada pelo Ultralytics, 20 repetições após 5 de aquecimento. Parâmetros e GFLOPs dos pesos pré-treinados no COCO (80 classes); com as 13 classes do projeto, só a cabeça de detecção muda e os números caem um pouco.
@@ -103,8 +126,7 @@ Esse teste encontrou um bug que afetaria o treino real: com `images/val` como li
 
 ## O que falta rodar (precisa do BDD100K e da GPU)
 
-1. `ic.py converter` + `ic.py sanidade` no BDD100K completo.
+1. `ic.py converter` (já testado aqui com o BDD100K completo: 69.863 + 10.000 imagens, [estatísticas](../resultados/dataset_bdd100k/README.md)) + `ic.py sanidade`.
 2. `ic.py treinar` com as 4 arquiteturas e 3 sementes (~12 treinos de ~21 h na RTX 4060; dá para começar com 1 semente e ir somando).
 3. `ic.py avaliar` + `ic.py relatorio`: gera as Tabelas I–IV com média ± desvio e os testes de Friedman/Wilcoxon.
-4. `ic.py faixa-bdd`: avaliação do módulo de faixa em imagens reais.
-5. Se possível, uma execução sem balanceamento (`data.yaml`) para medir o efeito do balanceamento no AP de semáforo amarelo e apagado.
+4. Se possível, uma execução sem balanceamento (`data.yaml`) para medir o efeito do balanceamento no AP do semáforo amarelo.
