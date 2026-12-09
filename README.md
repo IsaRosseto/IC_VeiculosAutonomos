@@ -57,14 +57,17 @@ Tabelas por classe (AP50, Precision e Recall), figuras e referências em [docs/0
 
 | Etapa | Situação |
 |---|---|
-| Fase preliminar: YOLOv8m vs YOLOv10m, classes simplificadas | ✅ Concluída — código em [`codigo/`](codigo/) |
-| Classes em português, semáforo separado por cor (vermelho/amarelo/verde/apagado) | ✅ Concluída|
-| Treino final de YOLOv8m, YOLOv10m, YOLOv11m e YOLO26 no BDD100K completo | ✅ Concluído|
+| Fase preliminar: YOLOv8m vs YOLOv10m, classes simplificadas | ✅ Concluída — código em [`codigo/train.py`](codigo/train.py) |
+| Classes em português, semáforo separado por cor (vermelho/amarelo/verde/apagado) | ✅ Concluída — [`percepcao/classes.py`](codigo/percepcao/classes.py) |
+| Treino final de YOLOv8m, YOLOv10m, YOLOv11m e YOLO26 no BDD100K completo | ✅ Concluído (artigo) |
 | Artigo SICFEI | ✅ [Concluído](docs/08-artigo-sicfei.md) |
-| Módulo geométrico de faixa (Canny + Hough) | ⚠️ Implementado, falta avaliar (código ainda não está no repositório) |
-| Integração dos dois módulos no controlador | ⏳ Próxima etapa |
-| Testes estatísticos entre modelos (Friedman e Wilcoxon) | ⏳ Próxima etapa |
-| Balanceamento de semáforo amarelo e apagado | ⏳ Próxima etapa |
+| Pipeline final no repositório (conversão, treino, avaliação, relatório) | ✅ [`codigo/ic.py`](codigo/ic.py) — [documentação](docs/09-pipeline-final.md) |
+| Módulo geométrico de faixa (Canny + Hough) | ✅ Implementado e avaliado em cenas sintéticas — [resultados](docs/10-resultados-complementares.md) |
+| Integração dos dois módulos no controlador | ✅ [`percepcao/sistema.py`](codigo/percepcao/sistema.py) (direção PD + parada com votação temporal) |
+| Testes estatísticos entre modelos (Friedman e Wilcoxon) | ✅ Implementados em `ic.py relatorio` — ⏳ falta rodar com os `best.pt` dos treinos finais |
+| Repetição com sementes distintas e balanceamento de amarelo/apagado | ✅ Implementados (`--sementes`, `data_balanceado.yaml`) — ⏳ falta treinar na RTX 4060 |
+| Custo computacional (parâmetros, GFLOPs, latência) | ✅ [Medido em CPU](docs/10-resultados-complementares.md#custo-computacional) |
+| Avaliação do módulo de faixa no BDD100K | ⏳ `ic.py faixa-bdd` pronto, falta rodar com o dataset |
 | Testes na RoboRacer física | ⏳ Futuro |
 
 **Limitações apontadas no artigo:** um único treino por arquitetura (diferenças pequenas de mAP50 podem estar dentro da variação normal entre execuções), avaliação só em software sobre o BDD100K e desbalanceamento das classes de semáforo amarelo e apagado.
@@ -76,6 +79,8 @@ Tabelas por classe (AP50, Precision e Recall), figuras e referências em [docs/0
 | Quero... | Vá para |
 |---|---|
 | Ler o artigo com os resultados finais | [docs/08-artigo-sicfei.md](docs/08-artigo-sicfei.md) |
+| **Rodar o pipeline final (treino, avaliação, faixa, integração)** | [docs/09-pipeline-final.md](docs/09-pipeline-final.md) |
+| Ver os resultados do módulo de faixa e do custo computacional | [docs/10-resultados-complementares.md](docs/10-resultados-complementares.md) |
 | Entender o objetivo, o dataset e os modelos | [docs/01-visao-geral.md](docs/01-visao-geral.md) |
 | Preparar o ambiente e baixar o dataset | [docs/02-instalacao.md](docs/02-instalacao.md) |
 | Rodar o pipeline (comandos e todas as opções) | [docs/03-como-executar.md](docs/03-como-executar.md) |
@@ -96,11 +101,14 @@ IC_VeiculosAutonomos/
 ├── .gitignore                 ← ignora dataset, pesos, runs e ambiente virtual
 ├── .vscode/                   ← configuração de debug/intérprete do VS Code
 │
-├── codigo/                    ← código da fase preliminar (YOLOv8m vs YOLOv10m)
+├── codigo/
 │   ├── README.md              ← o que cada arquivo faz
-│   ├── train.py               ← pipeline completo: GPU → conversão → treino v8 → treino v10 → comparação
+│   ├── ic.py                  ← pipeline final: converter, treinar, avaliar, relatorio, faixa, benchmark, rodar
+│   ├── percepcao/             ← pacote com os módulos (classes, dataset, treino, avaliação, faixa, sistema)
+│   ├── testes/                ← testes automatizados (pytest)
 │   ├── requirements.txt
-│   └── scripts/               ← as mesmas etapas, separadas em scripts independentes
+│   ├── train.py               ← pipeline da fase preliminar (YOLOv8m vs YOLOv10m), mantido como registro
+│   └── scripts/               ← etapas da fase preliminar, separadas
 │
 ├── docs/                      ← documentação detalhada (leia em ordem numérica)
 │   ├── 01-visao-geral.md
@@ -111,23 +119,27 @@ IC_VeiculosAutonomos/
 │   ├── 06-prompts-de-correcao.md
 │   ├── 07-glossario.md
 │   ├── 08-artigo-sicfei.md    ← artigo com os resultados finais
+│   ├── 09-pipeline-final.md   ← como rodar o pipeline final
+│   ├── 10-resultados-complementares.md ← faixa, custo computacional, validação do pipeline
 │   └── artigo/
 │       ├── ArtigoSICFEI_Final.docx
 │       └── figuras/           ← figuras do artigo
 │
-└── resultados/                ← registros das primeiras execuções (abril/2026, só referência)
+└── resultados/
     ├── README.md
-    └── anteriores/
+    ├── anteriores/            ← primeiras execuções (abril/2026, só referência)
+    ├── faixa_sintetico/       ← avaliação do módulo de faixa
+    └── benchmark/             ← parâmetros, GFLOPs e latência das 4 arquiteturas
 ```
 
 > [!NOTE]
-> O código em [`codigo/`](codigo/) é o da **fase preliminar**: compara só YOLOv8m e YOLOv10m, com as 10 classes originais do BDD100K em inglês. O código dos treinos finais (4 arquiteturas, classes em português) e o do módulo de faixa ainda precisam ser adicionados ao repositório. Os registros em [`resultados/`](resultados/) são das primeiras execuções, com dataset incompleto, e **não** correspondem aos resultados do artigo.
+> O pipeline final está em [`codigo/ic.py`](codigo/ic.py) e no pacote [`codigo/percepcao/`](codigo/percepcao/). O `train.py` e a pasta `scripts/` são da **fase preliminar** (YOLOv8m vs YOLOv10m, 10 classes em inglês) e foram mantidos como registro. Os registros em [`resultados/anteriores/`](resultados/anteriores/) são das primeiras execuções, com dataset incompleto, e **não** correspondem aos resultados do artigo.
 
 ---
 
-## Início rápido (código da fase preliminar)
+## Início rápido
 
-> Detalhes e solução de problemas em [docs/02-instalacao.md](docs/02-instalacao.md) e [docs/03-como-executar.md](docs/03-como-executar.md).
+> Todas as opções em [docs/09-pipeline-final.md](docs/09-pipeline-final.md). Instalação e download do dataset em [docs/02-instalacao.md](docs/02-instalacao.md).
 
 ```bash
 # 1. Clonar e criar o ambiente
@@ -142,14 +154,18 @@ python -c "import torch; print(torch.cuda.is_available())"
 
 # 3. Baixar o BDD100K (Kaggle: solesensei/bdd100k) e extrair em codigo/bdd100k/
 
-# 4. Rodar o pipeline completo
+# 4. Converter, conferir, treinar, avaliar
 cd codigo
-python train.py --source ./bdd100k --batch 8
+python ic.py converter --origem ./bdd100k --destino ./data/bdd100k_pt
+python ic.py sanidade  --data ./data/bdd100k_pt/data.yaml
+python ic.py treinar   --data ./data/bdd100k_pt/data_balanceado.yaml --modelos v8m v10m v11m 26m --sementes 0 1 2
+python ic.py avaliar   --data ./data/bdd100k_pt/data.yaml --runs runs/ic --saida resultados_finais
+python ic.py relatorio --saida resultados_finais
 ```
 
 Saídas principais:
 
-- `codigo/runs/detect/<modelo>/weights/best.pt` — pesos treinados
-- `codigo/results/comparison/<data_hora>/` — gráfico, CSVs e imagens lado a lado
+- `codigo/runs/ic/<modelo>_s<semente>/weights/best.pt` — pesos treinados
+- `codigo/resultados_finais/RESULTADOS.md` — Tabelas I–IV, figura e testes estatísticos
 
 **Hardware:** os treinos do artigo usaram GPU NVIDIA RTX 4060, Intel Core i7 de 13ª geração e 16 GB de RAM, com cerca de 20 a 23 horas por modelo. Em CPU o treino é inviável. Leia o [problema 5 (memória RAM)](docs/05-problemas-conhecidos.md#5-cache-em-ram) antes de treinar com o dataset completo.

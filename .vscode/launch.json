@@ -2,17 +2,51 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Train BDD100K",
+            "name": "Converter BDD100K (classes PT)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/codigo/ic.py",
+            "args": ["converter", "--origem", "./bdd100k", "--destino", "./data/bdd100k_pt"],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/codigo"
+        },
+        {
+            "name": "Sanidade (3 épocas, 5% dos dados)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/codigo/ic.py",
+            "args": ["sanidade", "--data", "./data/bdd100k_pt/data.yaml"],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/codigo"
+        },
+        {
+            "name": "Treinar 4 arquiteturas",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/codigo/ic.py",
+            "args": ["treinar", "--data", "./data/bdd100k_pt/data_balanceado.yaml",
+                     "--modelos", "v8m", "v10m", "v11m", "26m", "--sementes", "0", "1", "2"],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/codigo"
+        },
+        {
+            "name": "Avaliar + relatório",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/codigo/ic.py",
+            "args": ["avaliar", "--data", "./data/bdd100k_pt/data.yaml", "--runs", "runs/ic",
+                     "--saida", "resultados_finais"],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/codigo"
+        },
+        {
+            "name": "Train BDD100K (fase preliminar)",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/codigo/train.py",
-            "args": [
-                "--source", "${workspaceFolder}/codigo",
-                "--batch", "4"
-            ],
+            "args": ["--source", "${workspaceFolder}/codigo", "--batch", "4"],
             "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}/codigo",
-            "python": "${workspaceFolder}/.venv/bin/python3"
+            "cwd": "${workspaceFolder}/codigo"
         }
     ]
 }

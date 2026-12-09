@@ -12,20 +12,22 @@ O código roda, mas tem os problemas abaixo. Cada um tem um prompt pronto para c
 
 | # | Gravidade | Problema | Onde | Status |
 |---|---|---|---|---|
-| [1](#1-caminhos-absolutos) | 🔴 Crítico | Caminhos absolutos em `data.yaml`, nos symlinks e nos checkpoints | `train.py` → `create_data_yaml`, `link_images` | Aberto |
-| [2](#2-dataset-incompleto) | 🔴 Crítico | Dataset incompleto: 1.160 de 70.000 imagens de treino | dados locais | Aberto |
-| [3](#3-resultados-inválidos) | 🔴 Crítico | Resultados inválidos: mAP50 0,17, recall 0,003, v10 não treinado | `runs/`, `check_and_resume` | Aberto |
-| [4](#4-total_mem) | 🔴 Crítico | `total_mem` não existe (o certo é `total_memory`): crash em máquina com GPU | `scripts/train_yolo.py:83-84` | Aberto |
-| [5](#5-cache-em-ram) | 🟠 Alto | `cache="ram"` e `workers=12` fixos: falta de RAM com o dataset completo | `train.py:550,553,589,633,643` / `scripts/train_yolo.py:308` | Aberto |
-| [6](#6-detecção-de-pastas) | 🟠 Alto | A busca de pastas pode escolher `10k/train` em vez de `100k/train` | `find_source_paths` (nos 2 arquivos) | Aberto |
-| [7](#7-duplicação) | 🟡 Médio | Código triplicado; o teste copia a função em vez de importar | `train.py`, `scripts/*` | Aberto |
-| [8](#8-input-interativo) | 🟡 Médio | `input()` interativo trava ou pula treinos sem ninguém olhando | `check_and_resume`, `step1_check_gpu` | Aberto |
-| [9](#9-overwrite) | 🟡 Médio | "Overwrite" não apaga o run anterior | `train_single_model`, `train_model` | Aberto |
-| [10](#10-torchload) | 🟡 Médio | Patch global `torch.load(weights_only=False)` é inseguro e desnecessário | `step1_check_gpu`, `patch_torch_load` | Aberto |
-| [11](#11-wandb) | 🟡 Médio | WandB inicializado na mão e também pelo Ultralytics; `resume="allow"` sem `id` | `init_wandb_safe`, `init_wandb` | Aberto |
-| [12](#12-reprodutibilidade) | 🟢 Baixo | Versões não fixadas, sem seed, validação repetida, `--conf` ignorado | `requirements.txt`, `step5_compare` | Aberto |
-| [13](#13-bbox) | 🟢 Baixo | O clamp da bbox é feito depois da conversão, e a caixa pode ficar deslocada | `convert_bbox_to_yolo` | Aberto |
+| [1](#1-caminhos-absolutos) | 🔴 Crítico | Caminhos absolutos em `data.yaml`, nos symlinks e nos checkpoints | `train.py` → `create_data_yaml`, `link_images` | ✅ Resolvido no `ic.py` |
+| [2](#2-dataset-incompleto) | 🔴 Crítico | Dataset incompleto: 1.160 de 70.000 imagens de treino | dados locais | ⚠️ Mitigado: `ic.py converter` avisa e `ic.py sanidade` detecta |
+| [3](#3-resultados-inválidos) | 🔴 Crítico | Resultados inválidos: mAP50 0,17, recall 0,003, v10 não treinado | `runs/`, `check_and_resume` | ⚠️ Mitigado: `ic.py sanidade` antes do treino longo |
+| [4](#4-total_mem) | 🔴 Crítico | `total_mem` não existe (o certo é `total_memory`): crash em máquina com GPU | `scripts/train_yolo.py:83-84` | ✅ Resolvido |
+| [5](#5-cache-em-ram) | 🟠 Alto | `cache="ram"` e `workers=12` fixos: falta de RAM com o dataset completo | `train.py:550,553,589,633,643` / `scripts/train_yolo.py:308` | ✅ Resolvido no `ic.py` (`--cache`, `--workers`) |
+| [6](#6-detecção-de-pastas) | 🟠 Alto | A busca de pastas pode escolher `10k/train` em vez de `100k/train` | `find_source_paths` (nos 2 arquivos) | ✅ Resolvido no `ic.py` |
+| [7](#7-duplicação) | 🟡 Médio | Código triplicado; o teste copia a função em vez de importar | `train.py`, `scripts/*` | ✅ Resolvido no `ic.py` (pacote `percepcao/` único; testes importam a função real) |
+| [8](#8-input-interativo) | 🟡 Médio | `input()` interativo trava ou pula treinos sem ninguém olhando | `check_and_resume`, `step1_check_gpu` | ✅ Resolvido no `ic.py` |
+| [9](#9-overwrite) | 🟡 Médio | "Overwrite" não apaga o run anterior | `train_single_model`, `train_model` | ✅ Resolvido no `ic.py` (retoma ou `--recomecar`) |
+| [10](#10-torchload) | 🟡 Médio | Patch global `torch.load(weights_only=False)` é inseguro e desnecessário | `step1_check_gpu`, `patch_torch_load` | ✅ Resolvido no `ic.py` |
+| [11](#11-wandb) | 🟡 Médio | WandB inicializado na mão e também pelo Ultralytics; `resume="allow"` sem `id` | `init_wandb_safe`, `init_wandb` | ✅ Resolvido no `ic.py` (só o callback do Ultralytics) |
+| [12](#12-reprodutibilidade) | 🟢 Baixo | Versões não fixadas, sem seed, validação repetida, `--conf` ignorado | `requirements.txt`, `step5_compare` | ✅ Resolvido no `ic.py` (sementes, versões testadas) |
+| [13](#13-bbox) | 🟢 Baixo | O clamp da bbox é feito depois da conversão, e a caixa pode ficar deslocada | `convert_bbox_to_yolo` | ✅ Resolvido no `ic.py` |
 | [14](#14-documentação) | 🟢 Baixo | Faltava documentação | — | ✅ Resolvido (esta pasta `docs/`) |
+
+> O `train.py` e os `scripts/` da fase preliminar foram mantidos como registro e continuam com os problemas marcados como "Resolvido no `ic.py`". Para os treinos use o pipeline final, descrito em [09-pipeline-final.md](09-pipeline-final.md).
 
 > Ao corrigir um problema, mude a coluna **Status** para `✅ Resolvido` e registre a mudança no fim deste arquivo, em [Histórico de correções](#histórico-de-correções).
 
@@ -109,6 +111,9 @@ Resolvido com o `README.md` da raiz e a pasta `docs/`. Falta manter a documenta�
 |---|---|---|---|
 | 2026-10 | 14 | Repositório organizado: código em `codigo/`, documentação em `docs/`, resultados em `resultados/` | #2 |
 | 2026-10 | — | README atualizado com o artigo SICFEI (resultados finais) em `docs/08-artigo-sicfei.md` | — |
+| 2026-12 | 4 | `total_mem` → `total_memory` em `scripts/train_yolo.py` | — |
+| 2026-12 | 1, 5–13 | Pipeline final `codigo/ic.py` + `codigo/percepcao/`, com testes | — |
+| 2026-12 | — | Novo: labels da validação não eram encontrados quando `images/val` é link simbólico (o Ultralytics resolve o link). Corrigido com listas `train.txt`/`val.txt` | — |
 
 ---
 

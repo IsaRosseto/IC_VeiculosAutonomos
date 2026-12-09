@@ -2,22 +2,46 @@
 
 [← Índice do repositório](../README.md)
 
-Código da **fase preliminar** do projeto (YOLOv8m vs YOLOv10m, 10 classes originais do BDD100K). O código dos treinos finais do [artigo](../docs/08-artigo-sicfei.md) (YOLOv11m, YOLO26, classes em português) e o do módulo de faixa ainda não estão aqui.
+Todos os comandos abaixo devem ser executados **de dentro desta pasta**.
 
-Esta pasta era chamada `IA-teste-main/` na versão original. Todos os comandos abaixo devem ser executados **de dentro desta pasta**.
+## Pipeline final
 
 ```
 codigo/
-├── train.py                  Pipeline completo, 5 etapas em sequência
-├── requirements.txt          Dependências Python
-└── scripts/
-    ├── convert_bdd100k.py    Etapa 2 isolada: JSON do BDD100K → labels YOLO + data.yaml
-    ├── train_yolo.py         Etapas 3–4 isoladas: treino do v8, do v10 ou dos dois
-    ├── inference_compare.py  Etapa 5 isolada: métricas + imagens lado a lado
-    └── test_convert_bbox.py  Teste da fórmula de conversão de caixas
+├── ic.py                       Linha de comando única (subcomandos abaixo)
+├── percepcao/                  Pacote com os módulos do pipeline
+│   ├── classes.py              13 classes em português; semáforo separado por cor
+│   ├── dataset.py              BDD100K JSON → YOLO, listas train/val, balanceamento
+│   ├── treino.py               Protocolo idêntico para as 4 arquiteturas, várias sementes
+│   ├── avaliacao.py            Tabelas I–IV, figura, Friedman + Wilcoxon
+│   ├── faixa.py                Módulo de faixa (clássico e proposto)
+│   ├── faixa_sintetica.py      Cenas de pista com verdade de campo
+│   ├── avaliacao_faixa.py      Métricas do módulo de faixa
+│   ├── sistema.py              Integração: direção + parada em semáforo vermelho
+│   └── benchmark.py            Parâmetros, GFLOPs e latência
+├── testes/                     pytest
+└── requirements.txt
 ```
 
-## Qual arquivo usar?
+| Quero... | Comando |
+|---|---|
+| Converter o BDD100K | `python ic.py converter --origem ./bdd100k` |
+| Conferir os dados antes do treino longo | `python ic.py sanidade --data data/bdd100k_pt/data.yaml` |
+| Treinar as 4 arquiteturas (3 sementes) | `python ic.py treinar --data data/bdd100k_pt/data_balanceado.yaml --sementes 0 1 2` |
+| Validar os pesos treinados | `python ic.py avaliar --data data/bdd100k_pt/data.yaml` |
+| Gerar tabelas, figura e estatística | `python ic.py relatorio` |
+| Avaliar o módulo de faixa | `python ic.py faixa-sintetico` / `python ic.py faixa-bdd` |
+| Medir custo computacional | `python ic.py benchmark --device 0` |
+| Rodar o sistema integrado num vídeo | `python ic.py rodar --pesos runs/ic/v11m_s0/weights/best.pt --fonte video.mp4` |
+| Rodar os testes | `python -m pytest testes -q` |
+
+Detalhes em [docs/09-pipeline-final.md](../docs/09-pipeline-final.md).
+
+## Fase preliminar (registro)
+
+O `train.py` e a pasta `scripts/` são da fase preliminar (YOLOv8m vs YOLOv10m, 10 classes originais do BDD100K). Esta pasta era chamada `IA-teste-main/` na versão original.
+
+### Qual arquivo usar? (fase preliminar)
 
 | Situação | Comando |
 |---|---|
