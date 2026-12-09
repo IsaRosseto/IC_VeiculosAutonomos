@@ -1,6 +1,6 @@
 # 7. Glossário
 
-[← Prompts de correção](06-prompts-de-correcao.md) · [Índice](../README.md) · [Próximo: Artigo SICFEI →](08-artigo-sicfei.md)
+[← Problemas conhecidos](05-problemas-conhecidos.md) · [Índice](../README.md) · [Próximo: Artigo SICFEI →](07-artigo-sicfei.md)
 
 ---
 
@@ -57,4 +57,4 @@ Termos usados no projeto, em ordem alfabética.
 
 ---
 
-[← Prompts de correção](06-prompts-de-correcao.md) · [Índice](../README.md) · [Próximo: Artigo SICFEI →](08-artigo-sicfei.md)
+[← Problemas conhecidos](05-problemas-conhecidos.md) · [Índice](../README.md) · [Próximo: Artigo SICFEI →](07-artigo-sicfei.md)

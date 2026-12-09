@@ -9,7 +9,7 @@ Projeto de Iniciação Científica do **Centro Universitário FEI** (Departament
 | **Bolsa** | PBIC [PBIC077/25], vigência 02/2026 a 12/2026 |
 | **Plataforma alvo** | RoboRacer (veículo autônomo em escala reduzida) |
 | **Dataset** | BDD100K completo (70.000 treino / 10.000 validação) |
-| **Artigo** | SICFEI — [versão em Markdown](docs/08-artigo-sicfei.md) · [`.docx` original](docs/artigo/ArtigoSICFEI_Final.docx) |
+| **Artigo** | SICFEI — [versão em Markdown](docs/07-artigo-sicfei.md) · [`.docx` original](docs/artigo/ArtigoSICFEI_Final.docx) |
 
 O projeto investiga técnicas de visão computacional para a percepção de veículos autônomos em escala reduzida. O sistema tem dois módulos que processam o mesmo quadro da câmera em paralelo:
 
@@ -50,13 +50,13 @@ Quatro arquiteturas foram treinadas com o **mesmo protocolo** (100 épocas, batc
 - **YOLOv8m** foi o mais rápido de treinar.
 - Semáforo **amarelo** e **apagado** tiveram os piores resultados. Pela contagem real do BDD100K ([estatísticas](resultados/dataset/README.md)), só o amarelo é raro (3.416 instâncias no treino, contra 46.098 do vermelho e 79.374 do verde). O apagado tem 57.145 instâncias, e seu AP baixo vem da ambiguidade visual (inclui semáforos vistos de lado ou de costas), não da falta de amostras.
 
-Tabelas por classe (AP50, Precision e Recall), figuras e referências em [docs/08-artigo-sicfei.md](docs/08-artigo-sicfei.md).
+Tabelas por classe (AP50, Precision e Recall), figuras e referências em [docs/07-artigo-sicfei.md](docs/07-artigo-sicfei.md).
 
 ---
 
 ## Treino feito neste repositório (CPU, versão nano)
 
-As quatro arquiteturas em versão nano foram treinadas aqui no BDD100K real (8.000 imagens, 6 épocas, sem GPU) e avaliadas nas 10.000 imagens de validação. O YOLOv10n foi o melhor (mAP50 0,295, diferença significativa para v8n e v11n pelo Wilcoxon com Holm). Os pesos `best.pt`, as tabelas e a análise estão em [`resultados/treino_cpu_sub8000/`](resultados/deteccao/treino_cpu_nano/README.md). É um experimento complementar: não substitui o treino completo das versões "m".
+As quatro arquiteturas em versão nano foram treinadas aqui no BDD100K real (8.000 imagens, 6 épocas, sem GPU) e avaliadas nas 10.000 imagens de validação. O YOLOv10n foi o melhor (mAP50 0,295, diferença significativa para v8n e v11n pelo Wilcoxon com Holm). Os pesos `best.pt`, as tabelas e a análise estão em [`resultados/treino_cpu_sub8000/`](resultados/deteccao/treino_bdd100k/README.md). É um experimento complementar: não substitui o treino completo das versões "m".
 
 | Métrica | YOLOv8n | YOLOv10n | YOLOv11n | YOLO26n |
 |---|---:|---:|---:|---:|
@@ -91,13 +91,13 @@ YOLOv8m (esquerda) e YOLOv10m (direita) treinados no BDD100K, no mesmo quadro e 
 
 ### Modelo treinado neste repositório: YOLOv10n no BDD100K
 
-Saída do sistema integrado com o **YOLOv10n treinado no BDD100K** ([experimento em CPU](resultados/deteccao/treino_cpu_nano/README.md), 8.000 imagens, 6 épocas), em imagens da validação que não foram usadas no treino. O modelo prevê a cor do semáforo diretamente (13 classes em português).
+Saída do sistema integrado com o **YOLOv10n treinado no BDD100K** ([experimento em CPU](resultados/deteccao/treino_bdd100k/README.md), 8.000 imagens, 6 épocas), em imagens da validação que não foram usadas no treino. O modelo prevê a cor do semáforo diretamente (13 classes em português).
 
 | | |
 |---|---|
-| ![Parar: vermelho](resultados/sistema_integrado/yolov10n_bdd_cpu/compare_011_bf054de4-025bb1c3.jpg) | ![Seguir: verde](resultados/sistema_integrado/yolov10n_bdd_cpu/compare_017_c685aea9-bdeca101.jpg) |
+| ![Parar: vermelho](resultados/sistema_integrado/yolov10n_bdd/compare_011_bf054de4-025bb1c3.jpg) | ![Seguir: verde](resultados/sistema_integrado/yolov10n_bdd/compare_017_c685aea9-bdeca101.jpg) |
 | **Parar:** semáforos vermelhos à frente; placas detectadas | **Seguir:** semáforo verde, cena urbana movimentada |
-| ![Seguir: verde](resultados/sistema_integrado/yolov10n_bdd_cpu/compare_005_b8e63e55-1b48cdef.jpg) | ![Erro: amarelo como vermelho](resultados/sistema_integrado/yolov10n_bdd_cpu/compare_002_b3599e04-6f80b3b7.jpg) |
+| ![Seguir: verde](resultados/sistema_integrado/yolov10n_bdd/compare_005_b8e63e55-1b48cdef.jpg) | ![Erro: amarelo como vermelho](resultados/sistema_integrado/yolov10n_bdd/compare_002_b3599e04-6f80b3b7.jpg) |
 | **Seguir:** semáforo verde | **Erro típico:** semáforo amarelo aceso classificado como vermelho (AP50 do amarelo = 0,076) |
 
 ### Sistema integrado com pesos do COCO (sem treino)
@@ -124,17 +124,17 @@ Saída do `python ic.py rodar` em imagens reais de validação do BDD100K. A fai
 | Fase preliminar: YOLOv8m vs YOLOv10m, classes simplificadas | ✅ Concluída — código em [`codigo/train.py`](codigo/train.py) |
 | Classes em português, semáforo separado por cor (vermelho/amarelo/verde/apagado) | ✅ Concluída — [`percepcao/classes.py`](codigo/percepcao/dados/classes.py) |
 | Treino final de YOLOv8m, YOLOv10m, YOLOv11m e YOLO26 no BDD100K completo | ✅ Concluído (artigo) |
-| Artigo SICFEI | ✅ [Concluído](docs/08-artigo-sicfei.md) |
-| Pipeline final no repositório (conversão, treino, avaliação, relatório) | ✅ [`codigo/ic.py`](codigo/ic.py) — [documentação](docs/09-pipeline-final.md) |
-| Módulo geométrico de faixa (Canny + Hough) | ✅ Implementado e avaliado em cenas sintéticas — [resultados](docs/10-resultados-complementares.md) |
+| Artigo SICFEI | ✅ [Concluído](docs/07-artigo-sicfei.md) |
+| Pipeline final no repositório (conversão, treino, avaliação, relatório) | ✅ [`codigo/ic.py`](codigo/ic.py) — [documentação](docs/08-pipeline-final.md) |
+| Módulo geométrico de faixa (Canny + Hough) | ✅ Implementado e avaliado em cenas sintéticas — [resultados](docs/09-resultados.md) |
 | Integração dos dois módulos no controlador | ✅ [`percepcao/sistema.py`](codigo/percepcao/sistema.py) (direção PD + parada com votação temporal) |
 | Testes estatísticos entre modelos (Friedman e Wilcoxon) | ✅ Implementados em `ic.py relatorio` — ⏳ falta rodar com os `best.pt` dos treinos finais |
 | Repetição com sementes distintas e balanceamento de amarelo/apagado | ✅ Implementados (`--sementes`, `data_balanceado.yaml`) — ⏳ falta treinar na RTX 4060 |
 | Reconhecimento do tipo de placa (44 classes: GTSRB + "outra") | ✅ [97,2% no teste do GTSRB](resultados/placas/README.md) |
-| Treino das 4 arquiteturas (nano) no BDD100K, em CPU | ✅ [Resultados e pesos](resultados/deteccao/treino_cpu_nano/README.md) |
-| Custo computacional (parâmetros, GFLOPs, latência) | ✅ [Medido em CPU](docs/10-resultados-complementares.md#custo-computacional) |
+| Treino das 4 arquiteturas (nano) no BDD100K, em CPU | ✅ [Resultados e pesos](resultados/deteccao/treino_bdd100k/README.md) |
+| Custo computacional (parâmetros, GFLOPs, latência) | ✅ [Medido em CPU](docs/09-resultados.md#custo-computacional) |
 | BDD100K baixado e convertido (69.863 treino / 10.000 val, 13 classes) | ✅ [Estatísticas reais](resultados/dataset/README.md) |
-| Avaliação do módulo de faixa no BDD100K | ✅ [Resultados](docs/10-resultados-complementares.md#módulo-de-faixa-no-bdd100k-imagens-reais) |
+| Avaliação do módulo de faixa no BDD100K | ✅ [Resultados](docs/09-resultados.md#módulo-de-faixa-no-bdd100k-imagens-reais) |
 | Testes na RoboRacer física | ⏳ Futuro |
 
 **Limitações apontadas no artigo:** um único treino por arquitetura (diferenças pequenas de mAP50 podem estar dentro da variação normal entre execuções), avaliação só em software sobre o BDD100K e desbalanceamento das classes de semáforo amarelo e apagado.
@@ -145,16 +145,15 @@ Saída do `python ic.py rodar` em imagens reais de validação do BDD100K. A fai
 
 | Quero... | Vá para |
 |---|---|
-| Ler o artigo com os resultados finais | [docs/08-artigo-sicfei.md](docs/08-artigo-sicfei.md) |
-| **Rodar o pipeline final (treino, avaliação, faixa, integração)** | [docs/09-pipeline-final.md](docs/09-pipeline-final.md) |
-| Ver os resultados do módulo de faixa e do custo computacional | [docs/10-resultados-complementares.md](docs/10-resultados-complementares.md) |
+| Ler o artigo com os resultados finais | [docs/07-artigo-sicfei.md](docs/07-artigo-sicfei.md) |
+| **Rodar o pipeline final (treino, avaliação, faixa, integração)** | [docs/08-pipeline-final.md](docs/08-pipeline-final.md) |
+| Ver os resultados do módulo de faixa e do custo computacional | [docs/09-resultados.md](docs/09-resultados.md) |
 | Entender o objetivo, o dataset e os modelos | [docs/01-visao-geral.md](docs/01-visao-geral.md) |
 | Preparar o ambiente e baixar o dataset | [docs/02-instalacao.md](docs/02-instalacao.md) |
 | Rodar o pipeline (comandos e todas as opções) | [docs/03-como-executar.md](docs/03-como-executar.md) |
 | Entender como o código funciona por dentro | [docs/04-arquitetura-do-codigo.md](docs/04-arquitetura-do-codigo.md) |
 | Ver a lista de bugs e limitações do código | [docs/05-problemas-conhecidos.md](docs/05-problemas-conhecidos.md) |
-| Corrigir os bugs com ajuda de um assistente de IA | [docs/06-prompts-de-correcao.md](docs/06-prompts-de-correcao.md) |
-| Entender termos como mAP, IoU, época, batch | [docs/07-glossario.md](docs/07-glossario.md) |
+| Entender termos como mAP, IoU, época, batch | [docs/06-glossario.md](docs/06-glossario.md) |
 | Ver os registros das primeiras execuções | [resultados/README.md](resultados/README.md) |
 | Ver os arquivos de código e o que cada um faz | [codigo/README.md](codigo/README.md) |
 
@@ -183,11 +182,10 @@ IC_VeiculosAutonomos/
 │   ├── 03-como-executar.md
 │   ├── 04-arquitetura-do-codigo.md
 │   ├── 05-problemas-conhecidos.md
-│   ├── 06-prompts-de-correcao.md
-│   ├── 07-glossario.md
-│   ├── 08-artigo-sicfei.md    ← artigo com os resultados finais
-│   ├── 09-pipeline-final.md   ← como rodar o pipeline final
-│   ├── 10-resultados-complementares.md ← faixa, custo computacional, validação do pipeline
+│   ├── 06-glossario.md
+│   ├── 07-artigo-sicfei.md    ← artigo com os resultados finais
+│   ├── 08-pipeline-final.md   ← como rodar o pipeline final
+│   ├── 09-resultados.md ← faixa, custo computacional, validação do pipeline
 │   └── artigo/
 │       ├── ArtigoSICFEI_Final.docx
 │       └── figuras/           ← figuras do artigo
@@ -211,7 +209,7 @@ IC_VeiculosAutonomos/
 
 ## Início rápido
 
-> Todas as opções em [docs/09-pipeline-final.md](docs/09-pipeline-final.md). Instalação e download do dataset em [docs/02-instalacao.md](docs/02-instalacao.md).
+> Todas as opções em [docs/08-pipeline-final.md](docs/08-pipeline-final.md). Instalação e download do dataset em [docs/02-instalacao.md](docs/02-instalacao.md).
 
 ```bash
 # 1. Clonar e criar o ambiente

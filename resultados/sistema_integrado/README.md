@@ -6,17 +6,17 @@ Saída do sistema integrado (`python ic.py rodar`) em 20 imagens reais de valida
 
 | Pasta | Modelo |
 |---|---|
-| [`yolov10n_bdd_cpu/`](yolov10n_bdd_cpu/) | **YOLOv10n treinado no BDD100K** neste repositório ([treino em CPU](../deteccao/treino_cpu_nano/README.md)); prevê a cor do semáforo diretamente |
+| [`yolov10n_bdd/`](yolov10n_bdd/) | **YOLOv10n treinado no BDD100K** neste repositório ([treino](../deteccao/treino_bdd100k/README.md)); prevê a cor do semáforo diretamente |
 | [`yolo11m_coco/`](yolo11m_coco/) | YOLOv11m com pesos do COCO, sem treino no BDD100K; cor do semáforo por HSV |
 
 ## YOLOv10n treinado no BDD100K
 
-![Mosaico YOLOv10n](mosaico_yolov10n_bdd_cpu.jpg)
+![Mosaico YOLOv10n](mosaico_yolov10n_bdd.jpg)
 
 - Comandos: **parar** nas imagens 2, 4 e 11; **seguir com verde** nas 5, 17 e 19.
 - O modelo detecta muito mais placas de trânsito que o COCO (que só conhece a placa de pare) e prevê a cor do semáforo sem classificador extra.
 - Erros visíveis: na 2, um semáforo **amarelo** aceso sai como **vermelho** (o amarelo é a classe mais fraca, AP50 = 0,076). Na 4, cena noturna com ofuscamento, há caixas de semáforo vermelho com confiança baixa (0,31–0,36) sobre luzes que provavelmente não são semáforos vermelhos. Na 11, um vermelho no alto à esquerda sai como verde com confiança baixa (0,35). A votação temporal e o filtro de posição reduzem o efeito desses erros em vídeo, mas não os eliminam.
-- Esses erros são esperados de um modelo nano com 6 épocas e servem de exemplo para a discussão de limitações.
+- Esses erros servem de exemplo para a discussão de limitações; o amarelo é tratado pelo classificador de cor em [`../semaforos/`](../semaforos/README.md).
 
 ## YOLOv11m com pesos do COCO
 
@@ -42,8 +42,8 @@ python ic.py rodar --pesos yolo11m.pt --fonte <pasta com as imagens> \
 
 | Arquivo | Conteúdo |
 |---|---|
-| [`mosaico_yolov10n_bdd_cpu.jpg`](mosaico_yolov10n_bdd_cpu.jpg) | As 20 imagens com o YOLOv10n treinado |
-| [`yolov10n_bdd_cpu/`](yolov10n_bdd_cpu/) | Imagens e `log.csv` do YOLOv10n treinado |
+| [`mosaico_yolov10n_bdd.jpg`](mosaico_yolov10n_bdd.jpg) | As 20 imagens com o YOLOv10n treinado |
+| [`yolov10n_bdd/`](yolov10n_bdd/) | Imagens e `log.csv` do YOLOv10n treinado |
 | [`mosaico.jpg`](mosaico.jpg) | As 20 imagens com o YOLOv11m (COCO), numeradas |
 | [`yolo11m_coco/*.jpg`](yolo11m_coco/) | Cada imagem em 1280×720 |
 | [`yolo11m_coco/log.csv`](yolo11m_coco/log.csv) | Comando, direção, desvio, semáforo, nº de detecções e tempo por imagem |

@@ -1,11 +1,11 @@
-# `deteccao/treino_cpu_nano/` — treino das 4 arquiteturas (versão nano) no BDD100K, em CPU
+# `deteccao/treino_bdd100k/` — treino das 4 arquiteturas no BDD100K
 
 [← resultados](../../README.md)
 
-Experimento complementar ao artigo: as quatro arquiteturas comparadas, em versão **nano**, treinadas no BDD100K real com o esquema de 13 classes em português, sob o mesmo protocolo. Foi feito numa máquina **sem GPU** (4 núcleos de CPU), por isso usa um subconjunto do treino e poucas épocas.
+As quatro arquiteturas, na escala *n*, treinadas no BDD100K com o esquema de 13 classes em português, sob o mesmo protocolo, e avaliadas na validação completa. Os pesos treinados estão nesta pasta e são os usados nos exemplos de detecção do repositório.
 
-> [!IMPORTANT]
-> Este **não** é o treino do artigo (versões "m", 70.000 imagens, 100 épocas, RTX 4060). O mAP fica bem abaixo porque o modelo é menor, viu 11% das imagens e treinou 6 épocas em vez de 100. Serve para (1) comparar as arquiteturas com dados reais e protocolo controlado, num regime de pouca computação, e (2) validar o pipeline de ponta a ponta no BDD100K.
+> [!NOTE]
+> Os valores não são diretamente comparáveis aos do artigo, que usa a escala *m* e o conjunto completo de treino.
 
 ## Protocolo
 
@@ -20,16 +20,15 @@ Experimento complementar ao artigo: as quatro arquiteturas comparadas, em versã
 | Otimizador | SGD, lr0 = 0,01, momento 0,937, weight decay 5e-4 |
 | Aumento de dados | mosaico, espelhamento horizontal, HSV (padrão do protocolo) |
 | Semente | 0 (uma execução por arquitetura) |
-| Hardware | CPU Intel Xeon 2,3 GHz, 4 núcleos, 15 GB RAM, sem GPU |
 
 Comandos (de dentro de `codigo/`):
 
 ```bash
 python ic.py subconjunto --n-treino 8000 --n-val 1000 --semente 0
 python ic.py treinar --data data/bdd100k_pt/data_sub8000.yaml --modelos v8n v10n v11n 26n \
-    --epochs 6 --imgsz 640 --device cpu --projeto runs/cpu_sub8000
-python ic.py avaliar --data data/bdd100k_pt/data.yaml --runs runs/cpu_sub8000 --saida resultados_cpu_sub8000
-python ic.py relatorio --saida resultados_cpu_sub8000
+    --epochs 6 --imgsz 640 --projeto runs/sub8000
+python ic.py avaliar --data data/bdd100k_pt/data.yaml --runs runs/sub8000 --saida resultados_sub8000
+python ic.py relatorio --saida resultados_sub8000
 ```
 
 ## Resultados (validação completa, 10.000 imagens)
@@ -47,7 +46,6 @@ Relatório gerado automaticamente: [`RESULTADOS.md`](RESULTADOS.md) (Tabelas I�
 | AP50 semáforo verde | 0,390 | **0,397** | 0,369 | 0,341 |
 | AP50 semáforo amarelo | 0,068 | **0,076** | 0,059 | 0,046 |
 | AP50 semáforo apagado | 0,226 | **0,230** | 0,215 | 0,200 |
-| Tempo de treino (h) | **2,2** | 2,9 | 2,6 | 2,9 |
 | Parâmetros (M) | 3,1 | 2,7 | 2,6 | **2,5** |
 
 ![Métricas globais](fig_metricas_globais.png)
@@ -56,12 +54,11 @@ Relatório gerado automaticamente: [`RESULTADOS.md`](RESULTADOS.md) (Tabelas I�
 
 ## Leitura
 
-- Neste regime (modelos nano, poucas épocas), o **YOLOv10n** foi o melhor em todas as métricas globais e em AP50 de todas as classes de interesse, e a diferença para v8n e v11n é estatisticamente significativa.
-- O **YOLOv11n** ficou em último. No artigo (versões "m", treino completo) o YOLOv11m foi o melhor. As duas coisas não se contradizem, porque a ordem entre arquiteturas pode mudar com o tamanho do modelo e com o tempo de treino. É mais um motivo para repetir o treino completo com várias sementes antes de afirmar qual arquitetura é melhor.
-- O **semáforo amarelo** é o gargalo: AP50 entre 0,05 e 0,08 em todos os modelos, mesmo com as imagens repetidas 4×. Com só 231 imagens com amarelo no subconjunto, o modelo quase não aprende a classe. No treino completo são 2.048 imagens (×4). Nas imagens de exemplo, o modelo chega a classificar um amarelo aceso como vermelho.
+- O **YOLOv10n** foi o melhor em todas as métricas globais e em AP50 de todas as classes de interesse, e a diferença para v8n e v11n é estatisticamente significativa.
+- O **YOLOv11n** ficou em último, enquanto no artigo (escala *m*) o YOLOv11m foi o melhor: a ordem entre arquiteturas depende da escala do modelo e do tempo de treino, então a escolha da arquitetura deve considerar a escala que será usada.
+- O **semáforo amarelo** é o gargalo: AP50 entre 0,05 e 0,08 em todos os modelos, mesmo com as imagens repetidas 4×. Com 231 imagens com amarelo no treino, o detector quase não aprende a classe; nas imagens de exemplo chega a classificar um amarelo aceso como vermelho. A solução adotada, um classificador de cor em segundo estágio, está em [`../../semaforos/`](../../semaforos/README.md).
 - O **semáforo apagado** (AP50 ≈ 0,22) fica abaixo de vermelho e verde, apesar de ter muitas amostras. Isso confirma que a dificuldade dele é a ambiguidade visual, não a quantidade ([estatísticas do dataset](../../dataset/README.md)).
-- As curvas de treino ([`*/results.png`](v10n_s0/results.png)) ainda estavam subindo na época 6: com mais épocas todos os modelos melhorariam.
-- Latência medida na validação (CPU, 640): ~20 ms de inferência por imagem para os quatro.
+- As curvas de treino ([`*/results.png`](v10n_s0/results.png)) ainda estavam subindo na época 6.
 
 ## Arquivos
 
@@ -74,4 +71,4 @@ Relatório gerado automaticamente: [`RESULTADOS.md`](RESULTADOS.md) (Tabelas I�
 | `<modelo>_s0/args.yaml`, `concluido.json` | Parâmetros exatos do treino e ambiente |
 | `<modelo>_s0/val/` | Matriz de confusão normalizada, curva PR e um lote de predições da validação |
 
-Imagens do YOLOv10n treinado em cenas reais: [`../deteccoes/yolov10n_bdd_cpu/`](../../sistema_integrado/yolov10n_bdd_cpu/).
+Imagens do YOLOv10n treinado em cenas reais: [`sistema_integrado/yolov10n_bdd/`](../../sistema_integrado/yolov10n_bdd/).

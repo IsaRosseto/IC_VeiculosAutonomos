@@ -1,10 +1,10 @@
 # 5. Problemas conhecidos
 
-[← Arquitetura do código](04-arquitetura-do-codigo.md) · [Índice](../README.md) · [Próximo: Prompts de correção →](06-prompts-de-correcao.md)
+[← Arquitetura do código](04-arquitetura-do-codigo.md) · [Índice](../README.md) · [Próximo: Glossário →](06-glossario.md)
 
 ---
 
-O código roda, mas tem os problemas abaixo. Cada um tem um prompt pronto para correção em [06-prompts-de-correcao.md](06-prompts-de-correcao.md) com o mesmo número.
+O código da fase preliminar roda, mas tem os problemas abaixo.
 
 **Legenda:** 🔴 Crítico (invalida resultados ou impede a execução) · 🟠 Alto · 🟡 Médio · 🟢 Baixo
 
@@ -27,7 +27,7 @@ O código roda, mas tem os problemas abaixo. Cada um tem um prompt pronto para c
 | [13](#13-bbox) | 🟢 Baixo | O clamp da bbox é feito depois da conversão, e a caixa pode ficar deslocada | `convert_bbox_to_yolo` | ✅ Resolvido no `ic.py` |
 | [14](#14-documentação) | 🟢 Baixo | Faltava documentação | — | ✅ Resolvido (esta pasta `docs/`) |
 
-> O `train.py` e os `scripts/` da fase preliminar foram mantidos como registro e continuam com os problemas marcados como "Resolvido no `ic.py`". Para os treinos use o pipeline final, descrito em [09-pipeline-final.md](09-pipeline-final.md).
+> O `train.py` e os `scripts/` da fase preliminar foram mantidos como registro e continuam com os problemas marcados como "Resolvido no `ic.py`". Para os treinos use o pipeline final, descrito em [08-pipeline-final.md](08-pipeline-final.md).
 
 > Ao corrigir um problema, mude a coluna **Status** para `✅ Resolvido` e registre a mudança no fim deste arquivo, em [Histórico de correções](#histórico-de-correções).
 
@@ -57,7 +57,7 @@ O `results.csv` tem 13 épocas, mAP50 ≈ 0,16 e recall ≈ 0,003, o que indica 
 
 Análise completa em [resultados/README.md](../resultados/README.md).
 
-> Esses registros são das primeiras execuções. Os treinos finais do projeto, com o dataset completo, estão no [artigo SICFEI](08-artigo-sicfei.md) e não têm esse problema. Os problemas de código desta lista continuam valendo para o código de `codigo/`.
+> Esses registros são das primeiras execuções. Os treinos finais do projeto, com o dataset completo, estão no [artigo SICFEI](07-artigo-sicfei.md) e não têm esse problema. Os problemas de código desta lista continuam valendo para o código de `codigo/`.
 
 ### 4. `total_mem`
 
@@ -103,7 +103,7 @@ Se `x1 < 0` ou `x2 > 1280`, limitar o centro e a largura separadamente gera uma 
 
 ### 14. Documentação
 
-Resolvido com o `README.md` da raiz e a pasta `docs/`. Falta manter a documentação atualizada conforme as correções forem feitas ([prompt 14](06-prompts-de-correcao.md#prompt-14--manter-o-readme-e-a-documentação)).
+Resolvido com o `README.md` da raiz e a pasta `docs/`. Falta manter a documentação atualizada conforme as correções forem feitas.
 
 ---
 
@@ -112,7 +112,7 @@ Resolvido com o `README.md` da raiz e a pasta `docs/`. Falta manter a documenta�
 | Data | Problema | O que mudou | Commit |
 |---|---|---|---|
 | 2026-10 | 14 | Repositório organizado: código em `codigo/`, documentação em `docs/`, resultados em `resultados/` | #2 |
-| 2026-10 | — | README atualizado com o artigo SICFEI (resultados finais) em `docs/08-artigo-sicfei.md` | — |
+| 2026-10 | — | README atualizado com o artigo SICFEI (resultados finais) em `docs/07-artigo-sicfei.md` | — |
 | 2026-12 | 4 | `total_mem` → `total_memory` em `scripts/train_yolo.py` | — |
 | 2026-12 | 1, 5–13 | Pipeline final `codigo/ic.py` + `codigo/percepcao/`, com testes | — |
 | 2026-12 | 2 | Causa do dataset incompleto: imagens em subpastas de `train/`. Busca recursiva no `ic.py converter` | — |
@@ -120,4 +120,4 @@ Resolvido com o `README.md` da raiz e a pasta `docs/`. Falta manter a documenta�
 
 ---
 
-[← Arquitetura do código](04-arquitetura-do-codigo.md) · [Índice](../README.md) · [Próximo: Prompts de correção →](06-prompts-de-correcao.md)
+[← Arquitetura do código](04-arquitetura-do-codigo.md) · [Índice](../README.md) · [Próximo: Glossário →](06-glossario.md)

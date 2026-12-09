@@ -5,7 +5,7 @@
 ---
 
 > [!NOTE]
-> Este documento descreve a **fase preliminar** do projeto, que é a implementada no código de [`codigo/`](../codigo/): YOLOv8m vs YOLOv10m com as 10 classes originais do BDD100K. A versão final do trabalho ampliou o escopo: módulo de faixa (Canny + Hough), quatro arquiteturas (YOLOv8m, YOLOv10m, YOLOv11m e YOLO26) e classes em português com o semáforo separado por cor. Veja o [artigo SICFEI](08-artigo-sicfei.md).
+> Este documento descreve a **fase preliminar** do projeto, que é a implementada no código de [`codigo/`](../codigo/): YOLOv8m vs YOLOv10m com as 10 classes originais do BDD100K. A versão final do trabalho ampliou o escopo: módulo de faixa (Canny + Hough), quatro arquiteturas (YOLOv8m, YOLOv10m, YOLOv11m e YOLO26) e classes em português com o semáforo separado por cor. Veja o [artigo SICFEI](07-artigo-sicfei.md).
 
 ## Objetivo (fase preliminar)
 
@@ -30,7 +30,7 @@ A pergunta da pesquisa é: **no contexto de veículos autônomos, o YOLOv10m é 
 | **Recall** | Dos objetos reais, quantos foram encontrados |
 | **Tempo de treino** | Duração total do treino de cada modelo |
 
-Definições mais completas no [glossário](07-glossario.md).
+Definições mais completas no [glossário](06-glossario.md).
 
 ## Dataset: BDD100K
 

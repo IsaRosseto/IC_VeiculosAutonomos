@@ -1,6 +1,6 @@
 # 9. Pipeline final (`codigo/ic.py` + `codigo/percepcao/`)
 
-[← Artigo SICFEI](08-artigo-sicfei.md) · [Índice](../README.md) · [Próximo: Resultados complementares →](10-resultados-complementares.md)
+[← Artigo SICFEI](07-artigo-sicfei.md) · [Índice](../README.md) · [Próximo: Resultados complementares →](09-resultados.md)
 
 ---
 
@@ -64,11 +64,11 @@ python ic.py benchmark --device cpu --imgsz 640 320 --saida ../resultados/detecc
 python ic.py rodar --pesos runs/ic/v11m_s0/weights/best.pt --fonte video.mp4 --saida saida.mp4
 ```
 
-Para experimentos com pouca computação (por exemplo, sem GPU), dá para sortear um subconjunto reprodutível e treinar com ele:
+Para treinar com um subconjunto reprodutível do BDD100K (configuração usada em [`resultados/deteccao/treino_bdd100k/`](../resultados/deteccao/treino_bdd100k/README.md)):
 
 ```bash
 python ic.py subconjunto --n-treino 8000 --n-val 1000 --semente 0     # gera data/bdd100k_pt/data_sub8000.yaml
-python ic.py treinar --data data/bdd100k_pt/data_sub8000.yaml --modelos v8n v10n v11n 26n --epochs 6 --device cpu
+python ic.py treinar --data data/bdd100k_pt/data_sub8000.yaml --modelos v8n v10n v11n 26n --epochs 6
 ```
 
 O treino pode ser interrompido a qualquer momento: rodar o mesmo comando de novo retoma de `last.pt`. Runs concluídos (com `concluido.json`) são pulados. Para começar do zero, use `--recomecar`.

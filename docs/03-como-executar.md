@@ -190,7 +190,7 @@ O caminho do intérprete (`.venv/bin/python3`) é o do Linux. No Windows, troque
 | `torch.cuda.is_available()` é `False` | PyTorch sem CUDA ou sem driver | Veja [Instalação → GPU](02-instalacao.md#conferir-se-a-gpu-está-funcionando) |
 | `CUDA out of memory` | Batch grande demais | `--batch 4` |
 | Computador trava / swap no início do treino | `cache="ram"` com o dataset inteiro | [Problema 5](05-problemas-conhecidos.md#5-cache-em-ram) |
-| `AttributeError: ... total_mem` | Bug no `train_yolo.py` | Use o `train.py` ou aplique o [prompt 4](06-prompts-de-correcao.md#prompt-4--total_mem--total_memory) |
+| `AttributeError: ... total_mem` | Bug no `train_yolo.py` | Corrigido; ou use o `train.py` |
 | Treino aparece como `skipped` sem você cancelar | `input()` sem terminal | [Problema 8](05-problemas-conhecidos.md#8-input-interativo) |
 | `data.yaml não encontrado` / caminhos de outra máquina | Caminhos absolutos | Apague `data/bdd100k/data.yaml` e rode com `--source` ([problema 1](05-problemas-conhecidos.md#1-caminhos-absolutos)) |
 | Symlink falha no Windows | Falta permissão | O código tenta *junction* e depois copia as imagens (lento, ocupa mais disco) |

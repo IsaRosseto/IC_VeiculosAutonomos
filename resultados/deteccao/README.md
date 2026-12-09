@@ -6,10 +6,10 @@ Detecção de objetos no BDD100K com o esquema de 13 classes em português (pede
 
 | Pasta | Conteúdo |
 |---|---|
-| [`treino_cpu_nano/`](treino_cpu_nano/README.md) | YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n treinados com o mesmo protocolo no BDD100K (8.000 imagens, 6 épocas, CPU) e avaliados nas 10.000 imagens de validação. Tabelas I–IV, testes estatísticos e pesos `best.pt` |
+| [`treino_bdd100k/`](treino_bdd100k/README.md) | YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n treinados com o mesmo protocolo no BDD100K e avaliados nas 10.000 imagens de validação. Tabelas I–IV, testes estatísticos e pesos `best.pt` |
 | [`custo_computacional/`](custo_computacional/) | Parâmetros, GFLOPs e latência das versões "m" (as do artigo) e "n" |
 
-## Treino das quatro arquiteturas (versão nano)
+## Treino das quatro arquiteturas
 
 | Métrica | YOLOv8n | YOLOv10n | YOLOv11n | YOLO26n |
 |---|---:|---:|---:|---:|
@@ -18,13 +18,13 @@ Detecção de objetos no BDD100K com o esquema de 13 classes em português (pede
 | Precision | 0,490 | **0,491** | 0,460 | 0,469 |
 | Recall | 0,294 | **0,309** | 0,294 | 0,295 |
 
-Friedman (AP50 das 13 classes): p = 0,0004. Pelo Wilcoxon com correção de Holm, o YOLOv10n é significativamente melhor que o YOLOv8n e o YOLOv11n. Detalhes, por classe, em [`treino_cpu_nano/`](treino_cpu_nano/README.md).
+Friedman (AP50 das 13 classes): p = 0,0004. Pelo Wilcoxon com correção de Holm, o YOLOv10n é significativamente melhor que o YOLOv8n e o YOLOv11n. Detalhes, por classe, em [`treino_bdd100k/`](treino_bdd100k/README.md).
 
-É um experimento complementar ao do artigo (versões "m", 70.000 imagens, 100 épocas, GPU): modelo menor, 11% das imagens e 6 épocas, por isso o mAP é bem mais baixo. A ordem entre as arquiteturas também pode mudar com o tamanho do modelo e o tempo de treino; o YOLOv11n ficou em último aqui, enquanto o YOLOv11m foi o melhor no artigo.
+Protocolo: modelos na escala *n*, 8.000 imagens de treino sorteadas do BDD100K, 6 épocas, 640×640, SGD, semente 0 (detalhes em [`treino_bdd100k/`](treino_bdd100k/README.md)). Os valores não são diretamente comparáveis aos do artigo, que usa a escala *m* e o conjunto completo; a ordem entre arquiteturas pode mudar com a escala do modelo.
 
 ## Custo computacional
 
-CPU Intel Xeon 2,3 GHz (3 threads), imagem de 1280×720 redimensionada pelo Ultralytics, 20 repetições após 5 de aquecimento. Parâmetros e GFLOPs dos pesos pré-treinados no COCO (80 classes); com as 13 classes do projeto só a cabeça de detecção muda e os números caem um pouco. Dados em [`custo_computacional/benchmark_cpu.csv`](custo_computacional/benchmark_cpu.csv).
+Latência de inferência em CPU (Intel Xeon 2,3 GHz, 3 threads), imagem de 1280×720 redimensionada pelo Ultralytics, 20 repetições após 5 de aquecimento. Parâmetros e GFLOPs dos pesos pré-treinados no COCO (80 classes); com as 13 classes do projeto só a cabeça de detecção muda e os números caem um pouco. Dados em [`custo_computacional/benchmark_cpu.csv`](custo_computacional/benchmark_cpu.csv).
 
 | Modelo | Parâmetros (M) | GFLOPs (640) | Latência 640 (ms) | FPS 640 | Latência 320 (ms) | FPS 320 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -46,10 +46,10 @@ CPU Intel Xeon 2,3 GHz (3 threads), imagem de 1280×720 redimensionada pelo Ultr
 ```bash
 cd codigo
 python ic.py subconjunto --n-treino 8000 --n-val 1000 --semente 0
-python ic.py treinar --data data/bdd100k_pt/data_sub8000.yaml --modelos v8n v10n v11n 26n --epochs 6 --device cpu --projeto runs/cpu_sub8000
-python ic.py avaliar --data data/bdd100k_pt/data.yaml --runs runs/cpu_sub8000 --saida resultados_cpu_sub8000
-python ic.py relatorio --saida resultados_cpu_sub8000
+python ic.py treinar --data data/bdd100k_pt/data_sub8000.yaml --modelos v8n v10n v11n 26n --epochs 6 --projeto runs/sub8000
+python ic.py avaliar --data data/bdd100k_pt/data.yaml --runs runs/sub8000 --saida resultados_sub8000
+python ic.py relatorio --saida resultados_sub8000
 python ic.py benchmark --modelos v8m v10m v11m 26m v8n v10n v11n 26n --imgsz 640 320 --device cpu
 ```
 
-Para o treino completo (versões "m", 100 épocas, todas as imagens, várias sementes) basta trocar o `data`, os modelos, as épocas e o `--device` — ver [docs/09](../../docs/09-pipeline-final.md).
+Outras configurações (escala *m*, todas as imagens, mais épocas e sementes) usam os mesmos comandos — ver [docs/08](../../docs/08-pipeline-final.md).

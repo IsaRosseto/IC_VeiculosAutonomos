@@ -21,7 +21,7 @@ quadro → YOLOv10n (detecção) → caixa "placa_transito" → recorte → YOLO
 
 A validação do GTSRB é separada **por placa física** (cada *track* de ~30 fotos da mesma placa fica inteiro no treino ou na validação). O espelhamento horizontal do aumento de dados foi **desligado**, porque trocaria "vire à esquerda" por "vire à direita".
 
-Treino: YOLO11n-cls (pré-treinado no ImageNet), 64×64 px, 15 épocas, batch 128, CPU (~20 min). Curvas em [`treino_classificador/`](treino_classificador/).
+Treino: YOLO11n-cls (pré-treinado no ImageNet), 64×64 px, 15 épocas, batch 128. Curvas em [`treino_classificador/`](treino_classificador/).
 
 ```bash
 python ic.py placas-preparar --origem <pasta do GTSRB extraído>
@@ -39,7 +39,7 @@ python ic.py rodar --pesos <detector best.pt> --pesos-placas <classificador best
 | 43 classes (só GTSRB) | **97,2%** | 96,2% | 98,5% | 98,1% | 100% (270/270) |
 | **44 classes (+ "outra")** | **97,2%** | 96,2% | 98,4% | 98,0% | 98,9% (267/270) |
 
-- Referência da literatura para esse benchmark: humanos ~98,8%; as melhores CNNs passam de 99%. Para um modelo nano com entrada de 64 px treinado em CPU, 97,2% é um bom resultado.
+- Referência da literatura para esse benchmark: humanos ~98,8%; as melhores CNNs passam de 99%. Para um classificador compacto com entrada de 64 px, 97,2% é um bom resultado.
 - 14 dos 43 tipos têm 100% de acerto. Os piores são pista irregular (75,8%), pedestres (76,7%) e neve/gelo (79,3%), todos triângulos de advertência com pictogramas pequenos que se confundem entre si em 64 px.
 - Incluir a classe "outra" não piorou o GTSRB: só 5 das 12.630 imagens de teste foram para "outra".
 

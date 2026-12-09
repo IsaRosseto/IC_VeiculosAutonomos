@@ -1,6 +1,6 @@
 # 8. Artigo SICFEI — resultados finais
 
-[← Glossário](07-glossario.md) · [Índice](../README.md)
+[← Glossário](06-glossario.md) · [Índice](../README.md)
 
 ---
 
@@ -176,4 +176,4 @@ Próximas etapas: (i) avaliação do módulo de faixa e sua integração ao mód
 
 ---
 
-[← Glossário](07-glossario.md) · [Índice](../README.md)
+[← Glossário](06-glossario.md) · [Índice](../README.md)
