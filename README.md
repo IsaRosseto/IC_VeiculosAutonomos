@@ -46,9 +46,9 @@ O detector encontra a placa e um classificador diz qual é (43 tipos do GTSRB + 
 
 ### Faixas — [`resultados/faixas/`](resultados/faixas/README.md)
 
-Três versões avaliadas: o método clássico (Canny + Hough), o geométrico proposto (máscara de cor, ajuste robusto, filtragem temporal) e uma variante com segmentação das marcações (YOLO11n-seg). Em cenas com sombras, o erro de δ cai de 0,114 para 0,007; em baixa luz, a detecção dos dois lados sobe de 38% para 96%; com a faixa oculta, o sinal continua disponível em 98% dos quadros.
+Três versões avaliadas: o método clássico (Canny + Hough), o geométrico proposto (máscara de cor, ajuste robusto, filtragem temporal) e uma variante com segmentação das marcações (YOLO11n-seg). Em imagens reais do BDD100K, a segmentação acerta o desvio em **71%** das imagens (clássico: 29%) e reduz o erro mediano da borda de 94 para **23 px**. Em cenas sintéticas, o método geométrico proposto reduz o erro com sombras de 0,114 para 0,007 e mantém o sinal em 98% dos quadros com a faixa oculta.
 
-![Faixa em cenas sintéticas](resultados/faixas/geometrica_sintetico/exemplos.jpg)
+![Clássico, proposto e segmentação no BDD100K](resultados/faixas/segmentacao_bdd/comparacao.jpg)
 
 ### Comparação das arquiteturas — [`resultados/deteccao/`](resultados/deteccao/README.md)
 
@@ -98,13 +98,14 @@ IC_VeiculosAutonomos/
 │   ├── faixas/                ← geométrico (sintético e BDD100K) e segmentação
 │   ├── sistema_integrado/     ← imagens com todos os módulos
 │   └── anteriores/            ← primeiras execuções (registro)
-└── docs/                      ← instalação, execução, arquitetura do código, glossário
+└── docs/                      ← relatório final, instalação, execução, arquitetura do código, glossário
 ```
 
 ## Documentação
 
 | Quero... | Vá para |
 |---|---|
+| **Ler o relatório final** | [docs/relatorio_final/](docs/relatorio_final/Relatorio_Final_IC_Isabella_Rosseto.pdf) (PDF e `.docx`) |
 | Entender o objetivo, o dataset e os modelos | [docs/01-visao-geral.md](docs/01-visao-geral.md) |
 | Preparar o ambiente | [docs/02-instalacao.md](docs/02-instalacao.md) |
 | Rodar o pipeline (todos os comandos) | [docs/08-pipeline-final.md](docs/08-pipeline-final.md) |
