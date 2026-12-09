@@ -1,0 +1,65 @@
+{
+  "modelo_43": {
+    "recortes_bdd_val": 1412,
+    "reconhecidas": 587,
+    "por_tipo": {
+      "desconhecida": 825,
+      "via_preferencial": 194,
+      "fim_limite_80": 8,
+      "limite_100": 10,
+      "limite_70": 3,
+      "sentido_proibido": 32,
+      "limite_120": 7,
+      "de_a_preferencia": 35,
+      "fim_proibido_ultrapassar_caminhao": 23,
+      "pare": 58,
+      "siga_em_frente": 7,
+      "proibido_ultrapassar": 22,
+      "limite_30": 25,
+      "mantenha_direita": 18,
+      "limite_80": 17,
+      "limite_50": 23,
+      "em_frente_ou_esquerda": 1,
+      "fim_restricoes": 8,
+      "transito_proibido": 29,
+      "fim_proibido_ultrapassar": 10,
+      "neve_gelo": 1,
+      "proibido_ultrapassar_caminhao": 6,
+      "obras": 5,
+      "cruzamento_preferencial": 7,
+      "ciclistas": 9,
+      "rotatoria": 7,
+      "curva_direita": 3,
+      "proibido_caminhao": 8,
+      "limite_60": 1,
+      "limite_20": 1,
+      "em_frente_ou_direita": 4,
+      "pista_escorregadia": 3,
+      "vire_direita": 2
+    }
+  },
+  "modelo_44": {
+    "recortes_bdd_val": 1412,
+    "reconhecidas": 12,
+    "por_tipo": {
+      "desconhecida": 1400,
+      "sentido_proibido": 3,
+      "via_preferencial": 1,
+      "mantenha_direita": 1,
+      "de_a_preferencia": 2,
+      "pare": 5
+    }
+  },
+  "verificacao_visual_pare": {
+    "recortes_que_o_modelo_43_chama_de_pare": 24,
+    "placas_stop_reais": 8,
+    "modelo_43": {
+      "previstas_pare": 24,
+      "corretas": 8
+    },
+    "modelo_44": {
+      "previstas_pare": 5,
+      "corretas": 5
+    }
+  }
+}
