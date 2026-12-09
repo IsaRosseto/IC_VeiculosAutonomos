@@ -54,6 +54,8 @@ def _protocolo(a):
     from percepcao.deteccao.treino import Protocolo
 
     p = Protocolo(epochs=a.epochs, batch=a.batch, imgsz=a.imgsz)
+    if getattr(a, "warmup_epochs", None) is not None:
+        p.warmup_epochs = a.warmup_epochs
     if getattr(a, "close_mosaic", None) is not None:
         p.close_mosaic = a.close_mosaic
     elif a.epochs < 40:
@@ -385,6 +387,8 @@ def main(argv=None):
         s.add_argument("--device", default=None)
         s.add_argument("--workers", type=int, default=None)
         s.add_argument("--pesos-dir", default=None, help="pasta com os .pt pré-treinados (opcional)")
+        s.add_argument("--warmup-epochs", type=float, default=None,
+                       help="épocas de aquecimento da taxa de aprendizado (padrão 3; use menos ao continuar um treino)")
         s.add_argument("--close-mosaic", type=int, default=None,
                        help="épocas finais sem mosaico (padrão 10; em treinos < 40 épocas, epochs//4)")
 
