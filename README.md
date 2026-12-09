@@ -15,6 +15,7 @@ O projeto investiga técnicas de visão computacional para a percepção de veí
 
 - **Módulo geométrico** (Canny + Transformada de Hough): estima o desvio lateral do veículo em relação ao centro da faixa e envia um sinal contínuo para a direção. *Implementado; avaliação e integração são a próxima etapa.*
 - **Módulo semântico** (redes YOLO): detecta placas de trânsito e semáforos, separando o semáforo por cor (vermelho, amarelo, verde e apagado), e envia um comando de parada quando vê semáforo vermelho. *Avaliado no artigo.*
+- **Reconhecimento de placas** (segundo estágio, YOLO11n-cls): diz o tipo da placa detectada (pare, dê a preferência, limite de velocidade etc.); a placa pare gera parada obrigatória.
 
 ```mermaid
 flowchart LR
@@ -63,6 +64,17 @@ As quatro arquiteturas em versão nano foram treinadas aqui no BDD100K real (8.0
 | mAP50-95 | 0,138 | **0,148** | 0,131 | 0,142 |
 | AP50 semáforo vermelho | 0,281 | **0,303** | 0,259 | 0,243 |
 | AP50 semáforo amarelo | 0,068 | **0,076** | 0,059 | 0,046 |
+
+---
+
+## Reconhecimento do tipo de placa
+
+O detector encontra a placa e um segundo estágio (YOLO11n-cls treinado no GTSRB + uma classe "outra" com placas reais do BDD100K) diz **qual** placa é: pare, dê a preferência, sentido proibido, limites de velocidade e outros 39 tipos. A placa **pare** gera o comando de parada e o **limite de velocidade** é enviado ao controlador. Acurácia de **97,2%** no teste oficial do GTSRB (12.630 imagens). Detalhes, verificação em placas reais e limitações em [`resultados/placas/`](resultados/placas/README.md).
+
+| | |
+|---|---|
+| ![Pare](resultados/placas/deteccoes_bdd/bb437280-03a2bf81.jpg) | ![Dê a preferência](resultados/placas/deteccoes_bdd/b7a8e795-06dce576.jpg) |
+| **Pare** → comando `PARAR` | **Dê a preferência** → segue |
 
 ---
 
@@ -118,6 +130,7 @@ Saída do `python ic.py rodar` em imagens reais de validação do BDD100K. A fai
 | Integração dos dois módulos no controlador | ✅ [`percepcao/sistema.py`](codigo/percepcao/sistema.py) (direção PD + parada com votação temporal) |
 | Testes estatísticos entre modelos (Friedman e Wilcoxon) | ✅ Implementados em `ic.py relatorio` — ⏳ falta rodar com os `best.pt` dos treinos finais |
 | Repetição com sementes distintas e balanceamento de amarelo/apagado | ✅ Implementados (`--sementes`, `data_balanceado.yaml`) — ⏳ falta treinar na RTX 4060 |
+| Reconhecimento do tipo de placa (44 classes: GTSRB + "outra") | ✅ [97,2% no teste do GTSRB](resultados/placas/README.md) |
 | Treino das 4 arquiteturas (nano) no BDD100K, em CPU | ✅ [Resultados e pesos](resultados/treino_cpu_sub8000/README.md) |
 | Custo computacional (parâmetros, GFLOPs, latência) | ✅ [Medido em CPU](docs/10-resultados-complementares.md#custo-computacional) |
 | BDD100K baixado e convertido (69.863 treino / 10.000 val, 13 classes) | ✅ [Estatísticas reais](resultados/dataset_bdd100k/README.md) |
@@ -185,6 +198,7 @@ IC_VeiculosAutonomos/
     ├── dataset_bdd100k/       ← estatísticas reais do BDD100K convertido (instâncias por classe)
     ├── deteccoes/             ← imagens do sistema integrado (faixa + semáforos + decisão)
     ├── treino_cpu_sub8000/    ← treino das 4 arquiteturas nano no BDD100K (CPU): tabelas, pesos best.pt
+    ├── placas/                ← classificador do tipo de placa (GTSRB + "outra"): avaliação, pesos, exemplos
     ├── faixa_bdd/             ← avaliação do módulo de faixa nas anotações do BDD100K
     ├── faixa_sintetico/       ← avaliação do módulo de faixa
     └── benchmark/             ← parâmetros, GFLOPs e latência das 4 arquiteturas

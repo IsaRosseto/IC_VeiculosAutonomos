@@ -12,6 +12,7 @@
 
 | Pasta | Conteúdo | Análise |
 |---|---|---|
+| [`placas/`](placas/) | Classificador do tipo de placa (GTSRB + classe "outra"): acurácia no teste do GTSRB, verificação em placas reais do BDD100K, pesos e exemplos | [placas/README.md](placas/README.md) |
 | [`treino_cpu_sub8000/`](treino_cpu_sub8000/) | Treino das 4 arquiteturas nano no BDD100K (8.000 imagens, 6 épocas, CPU), avaliação na validação completa, pesos `best.pt` | [treino_cpu_sub8000/README.md](treino_cpu_sub8000/README.md) |
 | [`dataset_bdd100k/`](dataset_bdd100k/) | Instâncias e imagens por classe no BDD100K convertido, balanceamento | [dataset_bdd100k/README.md](dataset_bdd100k/README.md) |
 | [`faixa_bdd/`](faixa_bdd/) | Módulo de faixa nas anotações de faixa do BDD100K (imagens reais) | [docs/10](../docs/10-resultados-complementares.md#módulo-de-faixa-no-bdd100k-imagens-reais) |

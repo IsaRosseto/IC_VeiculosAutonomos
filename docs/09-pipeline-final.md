@@ -19,7 +19,8 @@ codigo/
 │   ├── faixa.py                ← módulo geométrico (Canny + Hough) clássico e proposto
 │   ├── faixa_sintetica.py      ← cenas de pista com verdade de campo exata
 │   ├── avaliacao_faixa.py      ← métricas do módulo de faixa (sintético e BDD100K)
-│   ├── sistema.py              ← integração: direção (PD) + parada em semáforo vermelho
+│   ├── sistema.py              ← integração: direção (PD) + parada em semáforo vermelho e placa pare
+│   ├── placas.py               ← segundo estágio: tipo da placa (GTSRB + classe "outra")
 │   └── benchmark.py            ← parâmetros, GFLOPs e latência
 └── testes/                     ← pytest (python -m pytest testes)
 ```
@@ -133,6 +134,8 @@ O [`sistema.py`](../codigo/percepcao/sistema.py) junta os dois módulos:
 
 - **Pesos sem treino no BDD100K:** com pesos do COCO (que têm uma única classe de semáforo), a cor é classificada por HSV no recorte da caixa (`cor_semaforo_hsv`) e as demais classes são mapeadas para o esquema em português. Isso permite testar o sistema antes do treino. Na escolha do semáforo relevante, um semáforo aceso tem prioridade sobre um apagado.
 - **Imagens:** `python ic.py rodar --fonte <pasta> --saida <pasta_saida> --independentes` salva uma imagem anotada por entrada (exemplos em [`resultados/deteccoes/`](../resultados/deteccoes/)).
+
+- **Placas:** com `--pesos-placas`, cada caixa `placa_transito` é recortada e classificada por tipo ([`placas.py`](../codigo/percepcao/placas.py)). A placa **pare** (à frente ou à direita, altura ≥ 2% do quadro, em 2 dos últimos 5 quadros) gera `parar` por 30 quadros; a mesma placa só volta a valer depois de sumir de vista. Placas de **limite de velocidade** atualizam `limite_velocidade`. Treino e avaliação em [`resultados/placas/`](../resultados/placas/README.md).
 
 Todos esses limiares estão em `ConfigDecisao` e podem ser ajustados para a câmera da RoboRacer.
 
