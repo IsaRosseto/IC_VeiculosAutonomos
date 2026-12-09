@@ -47,7 +47,7 @@ Quatro arquiteturas foram treinadas com o **mesmo protocolo** (100 épocas, batc
 - **YOLOv10m** teve a maior Precision (0,732), o que significa menos paradas indevidas. É preferível quando evitar falsos positivos for a prioridade.
 - **YOLO26** não superou o YOLOv11m em nenhuma métrica, apesar de ter mais parâmetros (~26,0M contra ~20,1M).
 - **YOLOv8m** foi o mais rápido de treinar.
-- Semáforo **amarelo** e **apagado** tiveram os piores resultados, por terem poucas amostras (~8 mil cada no treino, contra ~71 mil do vermelho e do verde).
+- Semáforo **amarelo** e **apagado** tiveram os piores resultados. Pela contagem real do BDD100K ([estatísticas](resultados/dataset_bdd100k/README.md)), só o amarelo é raro (3.416 instâncias no treino, contra 46.098 do vermelho e 79.374 do verde). O apagado tem 57.145 instâncias, e seu AP baixo vem da ambiguidade visual (inclui semáforos vistos de lado ou de costas), não da falta de amostras.
 
 Tabelas por classe (AP50, Precision e Recall), figuras e referências em [docs/08-artigo-sicfei.md](docs/08-artigo-sicfei.md).
 
@@ -95,7 +95,8 @@ Saída do `python ic.py rodar` em imagens reais de validação do BDD100K. A fai
 | Testes estatísticos entre modelos (Friedman e Wilcoxon) | ✅ Implementados em `ic.py relatorio` — ⏳ falta rodar com os `best.pt` dos treinos finais |
 | Repetição com sementes distintas e balanceamento de amarelo/apagado | ✅ Implementados (`--sementes`, `data_balanceado.yaml`) — ⏳ falta treinar na RTX 4060 |
 | Custo computacional (parâmetros, GFLOPs, latência) | ✅ [Medido em CPU](docs/10-resultados-complementares.md#custo-computacional) |
-| Avaliação do módulo de faixa no BDD100K | ⏳ `ic.py faixa-bdd` pronto, falta rodar com o dataset |
+| BDD100K baixado e convertido (69.863 treino / 10.000 val, 13 classes) | ✅ [Estatísticas reais](resultados/dataset_bdd100k/README.md) |
+| Avaliação do módulo de faixa no BDD100K | ✅ [Resultados](docs/10-resultados-complementares.md#módulo-de-faixa-no-bdd100k-imagens-reais) |
 | Testes na RoboRacer física | ⏳ Futuro |
 
 **Limitações apontadas no artigo:** um único treino por arquitetura (diferenças pequenas de mAP50 podem estar dentro da variação normal entre execuções), avaliação só em software sobre o BDD100K e desbalanceamento das classes de semáforo amarelo e apagado.
@@ -156,7 +157,9 @@ IC_VeiculosAutonomos/
 └── resultados/
     ├── README.md
     ├── anteriores/            ← primeiras execuções (abril/2026, só referência)
+    ├── dataset_bdd100k/       ← estatísticas reais do BDD100K convertido (instâncias por classe)
     ├── deteccoes/             ← imagens do sistema integrado (faixa + semáforos + decisão)
+    ├── faixa_bdd/             ← avaliação do módulo de faixa nas anotações do BDD100K
     ├── faixa_sintetico/       ← avaliação do módulo de faixa
     └── benchmark/             ← parâmetros, GFLOPs e latência das 4 arquiteturas
 ```

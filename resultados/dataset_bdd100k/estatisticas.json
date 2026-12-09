@@ -1,0 +1,97 @@
+{
+  "origem": {
+    "train_json": "bdd100k/bdd100k_labels_release/bdd100k/labels/bdd100k_labels_images_train.json",
+    "val_json": "bdd100k/bdd100k_labels_release/bdd100k/labels/bdd100k_labels_images_val.json",
+    "train_imagens": "bdd100k/bdd100k/bdd100k/images/100k/train",
+    "val_imagens": "bdd100k/bdd100k/bdd100k/images/100k/val"
+  },
+  "splits": {
+    "train": {
+      "imagens": 69863,
+      "imagens_sem_arquivo": 0,
+      "instancias": {
+        "pedestre": 91305,
+        "ciclista": 4514,
+        "carro": 713030,
+        "onibus": 11671,
+        "caminhao": 29961,
+        "bicicleta": 7208,
+        "moto": 3002,
+        "trem": 136,
+        "placa_transito": 239627,
+        "semaforo_vermelho": 46098,
+        "semaforo_amarelo": 3416,
+        "semaforo_verde": 79374,
+        "semaforo_apagado": 57145
+      },
+      "imagens_por_classe": {
+        "pedestre": 22075,
+        "ciclista": 3586,
+        "carro": 69072,
+        "onibus": 8993,
+        "caminhao": 18890,
+        "bicicleta": 4343,
+        "moto": 2284,
+        "trem": 105,
+        "placa_transito": 57154,
+        "semaforo_vermelho": 18643,
+        "semaforo_amarelo": 2048,
+        "semaforo_verde": 29193,
+        "semaforo_apagado": 20384
+      },
+      "descartadas": {
+        "caixa_pequena": 384
+      },
+      "modo_imagens": "symlink",
+      "imagens_na_pasta": 70000
+    },
+    "val": {
+      "imagens": 10000,
+      "imagens_sem_arquivo": 0,
+      "instancias": {
+        "pedestre": 13258,
+        "ciclista": 648,
+        "carro": 102479,
+        "onibus": 1597,
+        "caminhao": 4243,
+        "bicicleta": 1007,
+        "moto": 452,
+        "trem": 15,
+        "placa_transito": 34901,
+        "semaforo_vermelho": 6602,
+        "semaforo_amarelo": 510,
+        "semaforo_verde": 11421,
+        "semaforo_apagado": 8340
+      },
+      "imagens_por_classe": {
+        "pedestre": 3220,
+        "ciclista": 515,
+        "carro": 9879,
+        "onibus": 1242,
+        "caminhao": 2689,
+        "bicicleta": 578,
+        "moto": 334,
+        "trem": 14,
+        "placa_transito": 8221,
+        "semaforo_vermelho": 2632,
+        "semaforo_amarelo": 336,
+        "semaforo_verde": 4213,
+        "semaforo_apagado": 2995
+      },
+      "descartadas": {
+        "caixa_pequena": 53
+      },
+      "modo_imagens": "symlink",
+      "imagens_na_pasta": 10000
+    }
+  },
+  "balanceamento": {
+    "fatores": {
+      "semaforo_amarelo": 4,
+      "semaforo_apagado": 1
+    },
+    "imagens_repetidas": 2048,
+    "total_entradas": 76007,
+    "imagens_originais": 69863
+  }
+}

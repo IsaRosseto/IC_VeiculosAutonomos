@@ -73,7 +73,7 @@ O treino pode ser interrompido a qualquer momento: rodar o mesmo comando de novo
 | Otimizador | `auto` | `SGD` fixo para todos | Com `auto`, cada arquitetura pode receber um otimizador diferente (o YOLO26 usa MuSGD), e a comparação deixa de ser só da arquitetura |
 | Early stopping | `patience=0` | `patience=0` | Mantido: todas treinam as mesmas 100 épocas |
 | Sementes | nenhuma | `--sementes 0 1 2`, `deterministic=True` | Responde à limitação “treino único por arquitetura” do artigo |
-| Classes raras | nenhum tratamento | `train_balanceado.txt` repete imagens com semáforo amarelo/apagado (fator automático, máx. 4×) | Limitação “desbalanceamento” do artigo |
+| Classes raras | nenhum tratamento | `train_balanceado.txt` repete imagens com classes raras de semáforo (fator automático, máx. 4×). No BDD100K real só o amarelo é raro: suas 2.048 imagens são repetidas 4× | Limitação “desbalanceamento” do artigo |
 | Interação | `input()` | nenhuma | Roda em `nohup`/`tmux` sem travar (problema 8) |
 | Runs antigos | misturados | retoma ou recomeça explicitamente | Problema 9 |
 | `torch.load` | patch global inseguro | removido | Problema 10 |

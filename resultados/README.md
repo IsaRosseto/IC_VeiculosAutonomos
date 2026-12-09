@@ -12,6 +12,8 @@
 
 | Pasta | Conteúdo | Análise |
 |---|---|---|
+| [`dataset_bdd100k/`](dataset_bdd100k/) | Instâncias e imagens por classe no BDD100K convertido, balanceamento | [dataset_bdd100k/README.md](dataset_bdd100k/README.md) |
+| [`faixa_bdd/`](faixa_bdd/) | Módulo de faixa nas anotações de faixa do BDD100K (imagens reais) | [docs/10](../docs/10-resultados-complementares.md#módulo-de-faixa-no-bdd100k-imagens-reais) |
 | [`deteccoes/`](deteccoes/) | 20 imagens reais do BDD100K processadas pelo sistema integrado (faixa + semáforos + decisão) | [deteccoes/README.md](deteccoes/README.md) |
 | [`faixa_sintetico/`](faixa_sintetico/) | Módulo de faixa (clássico × proposto) em 8 cenários sintéticos e em sequências com oclusão | [docs/10](../docs/10-resultados-complementares.md#módulo-de-faixa) |
 | [`benchmark/`](benchmark/) | Parâmetros, GFLOPs e latência em CPU das 8 variantes (m e n) | [docs/10](../docs/10-resultados-complementares.md#custo-computacional) |
