@@ -55,7 +55,13 @@ ROTULOS_PLACAS = {
     "mantenha_direita": "Mantenha-se à direita", "mantenha_esquerda": "Mantenha-se à esquerda",
     "rotatoria": "Rotatória", "fim_proibido_ultrapassar": "Fim da proibição de ultrapassar",
     "fim_proibido_ultrapassar_caminhao": "Fim da proibição de ultrapassar (caminhão)",
+    "outra": "Outra placa (fora do catálogo)",
 }
+
+CLASSE_OUTRA = "outra"
+# tipos do GTSRB que também existem nas vias americanas do BDD100K com aparência parecida;
+# recortes do BDD previstos como um deles com confiança alta não entram na classe "outra"
+TIPOS_COMUNS_BDD = ("pare", "de_a_preferencia", "sentido_proibido")
 
 LIMITES = {"limite_20": 20, "limite_30": 30, "limite_50": 50, "limite_60": 60, "limite_70": 70,
            "limite_80": 80, "limite_100": 100, "limite_120": 120}
@@ -146,6 +152,8 @@ class ClassificadorPlacas:
             k = int(r.probs.top1)
             conf = float(r.probs.top1conf)
             nome = r.names[k]
+            if nome == CLASSE_OUTRA:
+                nome = "desconhecida"
             saida[i] = (nome if conf >= self.limiar else "desconhecida", conf)
         return saida
 
@@ -189,3 +197,67 @@ def avaliar_teste(pesos: str, pasta_teste: Path, imgsz: int = 64, limiar: float 
         "matriz_confusao": matriz.tolist(),
         "nomes": [nomes[i] for i in range(len(nomes))],
     }
+
+
+def gerar_classe_outra(pasta_bdd: Path, destino: Path, pesos_triagem: str, n_treino: int = 4000,
+                       n_val: int = 400, lado_min: int = 16, semente: int = 0, limiar_triagem: float = 0.9) -> dict:
+    """Cria a classe ``outra`` com recortes reais de placas do BDD100K (rótulos de treino).
+
+    O BDD100K tem placas que não existem no GTSRB (nome de rua, sentido único,
+    advertência americana em losango amarelo, propaganda). Sem uma classe para
+    elas, o classificador força cada recorte para o tipo conhecido mais parecido.
+    Os recortes vêm das caixas anotadas no *treino* do BDD (a validação do BDD
+    fica livre para avaliar). Recortes que o classificador de triagem
+    (``pesos_triagem``, treinado só com o GTSRB) reconhece como pare, dê a
+    preferência ou sentido proibido com confiança >= ``limiar_triagem`` ficam de
+    fora, porque provavelmente são essas placas de verdade.
+    """
+    import random
+
+    import cv2
+
+    from .classes import ID
+
+    pasta_bdd, destino = Path(pasta_bdd), Path(destino)
+    rng = random.Random(semente)
+    stems = sorted(p.stem for p in (pasta_bdd / "labels" / "train").glob("*.txt"))
+    rng.shuffle(stems)
+    triagem = ClassificadorPlacas(pesos_triagem, limiar=0.0)
+    alvo_total = n_treino + n_val
+    recortes, excluidos = [], 0
+    for stem in stems:
+        if len(recortes) >= alvo_total:
+            break
+        linhas = [l.split() for l in (pasta_bdd / "labels" / "train" / f"{stem}.txt").read_text().splitlines() if l]
+        placas = [l for l in linhas if int(l[0]) == ID["placa_transito"]]
+        if not placas:
+            continue
+        img = cv2.imread(str(pasta_bdd / "images" / "train" / f"{stem}.jpg"))
+        if img is None:
+            continue
+        h, w = img.shape[:2]
+        caixas = []
+        for _, xc, yc, bw, bh in placas:
+            xc, yc, bw, bh = float(xc) * w, float(yc) * h, float(bw) * w, float(bh) * h
+            if min(bw, bh) >= lado_min:
+                caixas.append((xc - bw / 2, yc - bh / 2, xc + bw / 2, yc + bh / 2))
+        if not caixas:
+            continue
+        cortes = [recortar(img, c) for c in caixas]
+        for k, (corte, (tipo, conf)) in enumerate(zip(cortes, triagem.classificar_recortes(cortes))):
+            if corte is None:
+                continue
+            if tipo in TIPOS_COMUNS_BDD and conf >= limiar_triagem:
+                excluidos += 1
+                continue
+            recortes.append((f"{stem}_{k}", corte))
+    rng.shuffle(recortes)
+    for split, lote in (("val", recortes[:n_val]), ("train", recortes[n_val:alvo_total])):
+        pasta = destino / split / CLASSE_OUTRA
+        if pasta.exists():
+            shutil.rmtree(pasta)
+        pasta.mkdir(parents=True)
+        for nome, corte in lote:
+            cv2.imwrite(str(pasta / f"{nome}.png"), corte)
+    return {"treino": len(recortes[n_val:alvo_total]), "val": len(recortes[:n_val]),
+            "excluidos_triagem": excluidos}
