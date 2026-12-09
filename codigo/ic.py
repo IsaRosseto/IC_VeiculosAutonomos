@@ -24,13 +24,13 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 
-from percepcao.treino import MODELOS, NOMES  # noqa: E402
+from percepcao.deteccao.treino import MODELOS, NOMES  # noqa: E402
 
 ORDEM = ["v8m", "v10m", "v11m", "26m", "v8n", "v10n", "v11n", "26n"]
 
 
 def cmd_converter(a):
-    from percepcao.dataset import converter_bdd100k
+    from percepcao.dados.bdd100k import converter_bdd100k
 
     r = converter_bdd100k(a.origem, a.destino, modo_imagens=a.modo_imagens, balancear=not a.sem_balanceamento,
                           alvo_balanceamento=a.alvo, max_repeticoes=a.max_rep)
@@ -51,7 +51,7 @@ def cmd_converter(a):
 
 
 def _protocolo(a):
-    from percepcao.treino import Protocolo
+    from percepcao.deteccao.treino import Protocolo
 
     p = Protocolo(epochs=a.epochs, batch=a.batch, imgsz=a.imgsz)
     if getattr(a, "close_mosaic", None) is not None:
@@ -62,20 +62,20 @@ def _protocolo(a):
 
 
 def cmd_baixar(a):
-    from percepcao.dataset import baixar_kaggle
+    from percepcao.dados.bdd100k import baixar_kaggle
 
     print(f"Dataset em {baixar_kaggle(a.destino, a.usuario, a.chave, manter_zip=a.manter_zip)}")
 
 
 def cmd_subconjunto(a):
-    from percepcao.dataset import gerar_subconjunto
+    from percepcao.dados.bdd100k import gerar_subconjunto
 
     r = gerar_subconjunto(a.dataset, a.n_treino, a.n_val, a.semente, balancear=not a.sem_balanceamento)
     print(json.dumps(r, indent=2, ensure_ascii=False))
 
 
 def cmd_treinar(a):
-    from percepcao.treino import treinar
+    from percepcao.deteccao.treino import treinar
 
     resumos = []
     for semente in a.sementes:
@@ -92,7 +92,7 @@ def cmd_treinar(a):
 
 def cmd_sanidade(a):
     """Treino curto com 5% dos dados: se o recall não sair de perto de zero, há erro de dados/configuração."""
-    from percepcao.treino import Protocolo, treinar
+    from percepcao.deteccao.treino import Protocolo, treinar
 
     p = Protocolo(epochs=a.epochs, batch=a.batch, imgsz=a.imgsz)
     r = treinar(a.modelo, a.data, 0, a.projeto, p, device=a.device, workers=a.workers, fraction=a.fraction,
@@ -104,7 +104,7 @@ def cmd_sanidade(a):
 
 
 def cmd_avaliar(a):
-    from percepcao.avaliacao import validar
+    from percepcao.deteccao.avaliacao import validar
 
     runs = Path(a.runs)
     saida = Path(a.saida)
@@ -126,7 +126,7 @@ def cmd_avaliar(a):
 
 
 def cmd_relatorio(a):
-    from percepcao.avaliacao import gerar_relatorio
+    from percepcao.deteccao.avaliacao import gerar_relatorio
 
     print(gerar_relatorio(Path(a.saida), ORDEM, NOMES))
 
@@ -134,7 +134,7 @@ def cmd_relatorio(a):
 def cmd_faixa_sintetico(a):
     import pandas as pd
 
-    from percepcao.avaliacao_faixa import DETECTORES_PADRAO, avaliar_sequencia, avaliar_sintetico
+    from percepcao.faixas.avaliacao import DETECTORES_PADRAO, avaliar_sequencia, avaliar_sintetico
 
     saida = Path(a.saida)
     saida.mkdir(parents=True, exist_ok=True)
@@ -148,7 +148,7 @@ def cmd_faixa_sintetico(a):
 
 
 def cmd_faixa_bdd(a):
-    from percepcao.avaliacao_faixa import DETECTORES_BDD, avaliar_bdd
+    from percepcao.faixas.avaliacao import DETECTORES_BDD, avaliar_bdd
 
     saida = Path(a.saida)
     saida.mkdir(parents=True, exist_ok=True)
@@ -160,7 +160,7 @@ def cmd_faixa_bdd(a):
 def cmd_benchmark(a):
     import pandas as pd
 
-    from percepcao.benchmark import medir
+    from percepcao.deteccao.benchmark import medir
 
     linhas = []
     for m in a.modelos:
@@ -248,7 +248,7 @@ def cmd_rodar(a):
 
 
 def cmd_placas_preparar(a):
-    from percepcao.placas import preparar_gtsrb
+    from percepcao.placas.classificador import preparar_gtsrb
 
     print(preparar_gtsrb(a.origem, a.destino, a.frac_val, a.semente))
 
@@ -266,7 +266,7 @@ def cmd_placas_treinar(a):
 
 
 def cmd_placas_avaliar(a):
-    from percepcao.placas import ROTULOS_PLACAS, avaliar_teste
+    from percepcao.placas.classificador import ROTULOS_PLACAS, avaliar_teste
 
     r = avaliar_teste(a.pesos, Path(a.data) / "test", imgsz=a.imgsz, limiar=a.limiar, device=a.device)
     saida = Path(a.saida)

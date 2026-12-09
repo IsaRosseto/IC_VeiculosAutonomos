@@ -1,6 +1,6 @@
 import numpy as np
 
-from percepcao.placas import LIMITES, PLACAS, ROTULOS_PLACAS, recortar
+from percepcao.placas.classificador import LIMITES, PLACAS, ROTULOS_PLACAS, recortar
 
 
 def test_tabela_de_placas():

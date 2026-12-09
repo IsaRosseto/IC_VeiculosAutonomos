@@ -15,7 +15,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .faixa import DetectorFaixa, ResultadoFaixa, desenhar
+from .faixas.geometrica import DetectorFaixa, ResultadoFaixa, desenhar
+from .semaforos.cor import cor_semaforo_hsv  # noqa: F401  (reexportado)
 
 SEMAFOROS = {"semaforo_vermelho": "vermelho", "semaforo_amarelo": "amarelo",
              "semaforo_verde": "verde", "semaforo_apagado": "apagado"}
@@ -97,7 +98,7 @@ class Decisor:
 
     def atualizar_placa(self, tipo: str | None) -> bool:
         """Atualiza a parada obrigatória da placa "pare" e o limite de velocidade; True = parar agora."""
-        from .placas import LIMITES
+        from .placas.classificador import LIMITES
 
         c = self.cfg
         if tipo in LIMITES:
@@ -174,32 +175,6 @@ COCO_PARA_PT = {"person": "pedestre", "bicycle": "bicicleta", "car": "carro", "m
                 "bus": "onibus", "train": "trem", "truck": "caminhao", "stop sign": "placa_transito"}
 
 
-def cor_semaforo_hsv(recorte) -> str:
-    """Classifica a cor de um semáforo pelo recorte da caixa (HSV).
-
-    Conta pixels saturados e claros em cada faixa de matiz (vermelho, amarelo,
-    verde). Se quase nenhum pixel aceso aparece, o semáforo é ``apagado``. É
-    usado com modelos que têm só uma classe genérica de semáforo (como os
-    pesos do COCO); os modelos treinados no BDD100K já preveem a cor.
-    """
-    import cv2
-
-    if recorte is None or recorte.size == 0:
-        return "semaforo_apagado"
-    hsv = cv2.cvtColor(recorte, cv2.COLOR_BGR2HSV)
-    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    aceso = (s >= 90) & (v >= 140)
-    contagem = {
-        "semaforo_vermelho": int((aceso & ((h <= 10) | (h >= 160))).sum()),
-        "semaforo_amarelo": int((aceso & (h > 10) & (h <= 35)).sum()),
-        "semaforo_verde": int((aceso & (h >= 40) & (h <= 100)).sum()),
-    }
-    melhor = max(contagem, key=contagem.get)
-    if contagem[melhor] < max(4, 0.01 * h.size):
-        return "semaforo_apagado"
-    return melhor
-
-
 class SistemaPercepcao:
     def __init__(self, pesos: str | None = None, detector_faixa: DetectorFaixa | None = None,
                  cfg: ConfigDecisao | None = None, imgsz=640, device=None, pesos_placas: str | None = None,
@@ -214,7 +189,7 @@ class SistemaPercepcao:
             self.modelo = YOLO(pesos)
         self.placas = None
         if pesos_placas:
-            from .placas import ClassificadorPlacas
+            from .placas.classificador import ClassificadorPlacas
             self.placas = ClassificadorPlacas(pesos_placas, limiar=limiar_placas, device=device)
 
     def detectar(self, bgr) -> list[Deteccao]:

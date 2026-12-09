@@ -16,8 +16,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import faixa_sintetica as fs
-from .faixa import DetectorFaixa, intersecao
+from . import sintetica as fs
+from .geometrica import DetectorFaixa, intersecao
 
 
 def _erro(det, gt, w):
@@ -214,7 +214,7 @@ def avaliar_bdd(pasta_dataset: Path, detectores: dict, limite=1000, semente=0, y
 def _salvar_exemplos(pasta_dataset, amostras, detectores, destino, y_ref_frac):
     import cv2
 
-    from .faixa import desenhar
+    from .geometrica import desenhar
 
     quadros = []
     for nome, esq, dir_ in amostras:
@@ -241,7 +241,7 @@ DETECTORES_PADRAO = {
 
 
 def _proposto_sem_capo():
-    from .faixa import ParametrosFaixa
+    from .geometrica import ParametrosFaixa
 
     return DetectorFaixa(ParametrosFaixa(roi_base=0.85))
 

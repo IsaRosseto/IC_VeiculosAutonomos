@@ -2,8 +2,8 @@ import json
 
 import numpy as np
 
-from percepcao.avaliacao import gerar_relatorio, holm, comparacao_estatistica
-from percepcao.classes import CLASSES
+from percepcao.deteccao.avaliacao import gerar_relatorio, holm, comparacao_estatistica
+from percepcao.dados.classes import CLASSES
 
 
 def _fake(modelo, semente, base, rng):

@@ -1,7 +1,7 @@
 import numpy as np
 
-from percepcao import faixa_sintetica as fs
-from percepcao.faixa import DetectorFaixa, intersecao
+from percepcao.faixas import sintetica as fs
+from percepcao.faixas.geometrica import DetectorFaixa, intersecao
 
 
 def test_intersecao():

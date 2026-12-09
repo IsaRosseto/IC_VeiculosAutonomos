@@ -1,8 +1,8 @@
 import yaml
 
 from bdd_falso import gerar
-from percepcao.classes import ID, classe_do_rotulo
-from percepcao.dataset import caixa_para_yolo, converter_bdd100k, localizar_dataset
+from percepcao.dados.classes import ID, classe_do_rotulo
+from percepcao.dados.bdd100k import caixa_para_yolo, converter_bdd100k, localizar_dataset
 
 
 def test_caixa_normal():
@@ -70,7 +70,7 @@ def test_conversao_completa(tmp_path):
 
 
 def test_subconjunto(tmp_path):
-    from percepcao.dataset import gerar_subconjunto
+    from percepcao.dados.bdd100k import gerar_subconjunto
 
     origem = gerar(tmp_path, 20, 6)
     destino = tmp_path / "saida"

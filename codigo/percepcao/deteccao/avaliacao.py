@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .classes import CLASSES, CLASSES_FOCO, ROTULOS
+from ..dados.classes import CLASSES, CLASSES_FOCO, ROTULOS
 
 # Paleta categórica (validada para daltonismo nos pares adjacentes)
 CORES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]

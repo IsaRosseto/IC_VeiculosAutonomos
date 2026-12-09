@@ -216,7 +216,7 @@ def gerar_classe_outra(pasta_bdd: Path, destino: Path, pesos_triagem: str, n_tre
 
     import cv2
 
-    from .classes import ID
+    from ..dados.classes import ID
 
     pasta_bdd, destino = Path(pasta_bdd), Path(destino)
     rng = random.Random(semente)
