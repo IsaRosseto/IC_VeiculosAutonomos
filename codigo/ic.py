@@ -53,7 +53,25 @@ def cmd_converter(a):
 def _protocolo(a):
     from percepcao.treino import Protocolo
 
-    return Protocolo(epochs=a.epochs, batch=a.batch, imgsz=a.imgsz)
+    p = Protocolo(epochs=a.epochs, batch=a.batch, imgsz=a.imgsz)
+    if getattr(a, "close_mosaic", None) is not None:
+        p.close_mosaic = a.close_mosaic
+    elif a.epochs < 40:
+        p.close_mosaic = max(1, a.epochs // 4)  # treinos curtos: desliga o mosaico só no último quarto
+    return p
+
+
+def cmd_baixar(a):
+    from percepcao.dataset import baixar_kaggle
+
+    print(f"Dataset em {baixar_kaggle(a.destino, a.usuario, a.chave, manter_zip=a.manter_zip)}")
+
+
+def cmd_subconjunto(a):
+    from percepcao.dataset import gerar_subconjunto
+
+    r = gerar_subconjunto(a.dataset, a.n_treino, a.n_val, a.semente, balancear=not a.sem_balanceamento)
+    print(json.dumps(r, indent=2, ensure_ascii=False))
 
 
 def cmd_treinar(a):
@@ -230,6 +248,21 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
 
+    s = sub.add_parser("baixar", help="baixa o BDD100K do Kaggle (precisa do token da API)")
+    s.add_argument("--destino", default="bdd100k")
+    s.add_argument("--usuario", default=None)
+    s.add_argument("--chave", default=None)
+    s.add_argument("--manter-zip", action="store_true")
+    s.set_defaults(f=cmd_baixar)
+
+    s = sub.add_parser("subconjunto", help="sorteia N imagens de treino para experimentos com pouca computação")
+    s.add_argument("--dataset", default="data/bdd100k_pt")
+    s.add_argument("--n-treino", type=int, required=True)
+    s.add_argument("--n-val", type=int, default=None)
+    s.add_argument("--semente", type=int, default=0)
+    s.add_argument("--sem-balanceamento", action="store_true")
+    s.set_defaults(f=cmd_subconjunto)
+
     s = sub.add_parser("converter", help="BDD100K JSON -> YOLO com classes em português")
     s.add_argument("--origem", required=True)
     s.add_argument("--destino", default="data/bdd100k_pt")
@@ -248,6 +281,8 @@ def main(argv=None):
         s.add_argument("--device", default=None)
         s.add_argument("--workers", type=int, default=None)
         s.add_argument("--pesos-dir", default=None, help="pasta com os .pt pré-treinados (opcional)")
+        s.add_argument("--close-mosaic", type=int, default=None,
+                       help="épocas finais sem mosaico (padrão 10; em treinos < 40 épocas, epochs//4)")
 
     s = sub.add_parser("treinar", help="treina as arquiteturas com protocolo idêntico")
     comum_treino(s)

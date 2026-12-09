@@ -67,3 +67,18 @@ def test_conversao_completa(tmp_path):
     assert (destino / "faixas_val.json").exists()
     assert r["splits"]["train"]["instancias"]["semaforo_vermelho"] > 0
     assert ID["semaforo_vermelho"] == 9
+
+
+def test_subconjunto(tmp_path):
+    from percepcao.dataset import gerar_subconjunto
+
+    origem = gerar(tmp_path, 20, 6)
+    destino = tmp_path / "saida"
+    converter_bdd100k(origem, destino)
+    r = gerar_subconjunto(destino, 8, 3, semente=1)
+    assert r["imagens_treino"] == 8 and r["imagens_val"] == 3
+    dados = yaml.safe_load((destino / "data_sub8.yaml").read_text())
+    linhas = (destino / dados["train"]).read_text().split()
+    assert len(set(linhas)) == 8 and len(linhas) >= 8
+    assert gerar_subconjunto(destino, 8, 3, semente=1)["imagens_treino"] == 8
+    assert (destino / dados["train"]).read_text().split() == linhas  # reprodutível

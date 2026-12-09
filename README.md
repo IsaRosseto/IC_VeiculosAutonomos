@@ -184,10 +184,11 @@ pip install -r codigo/requirements.txt
 # 2. Conferir se a GPU está visível para o PyTorch (precisa imprimir True)
 python -c "import torch; print(torch.cuda.is_available())"
 
-# 3. Baixar o BDD100K (Kaggle: solesensei/bdd100k) e extrair em codigo/bdd100k/
+# 3. Baixar o BDD100K (token da API do Kaggle em ~/.kaggle/kaggle.json)
+cd codigo
+python ic.py baixar --destino ./bdd100k
 
 # 4. Converter, conferir, treinar, avaliar
-cd codigo
 python ic.py converter --origem ./bdd100k --destino ./data/bdd100k_pt
 python ic.py sanidade  --data ./data/bdd100k_pt/data.yaml
 python ic.py treinar   --data ./data/bdd100k_pt/data_balanceado.yaml --modelos v8m v10m v11m 26m --sementes 0 1 2

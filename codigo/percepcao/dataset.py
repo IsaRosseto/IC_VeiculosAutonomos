@@ -281,19 +281,24 @@ def escrever_data_yaml(destino: Path, lista_treino: str | None = None) -> Path:
 
 
 def gerar_lista_balanceada(destino: Path, raras=("semaforo_amarelo", "semaforo_apagado"),
-                           referencia="semaforo_vermelho", alvo=0.5, max_repeticoes=4) -> dict:
+                           referencia="semaforo_vermelho", alvo=0.5, max_repeticoes=4,
+                           stems: list | None = None, saida: str = "train_balanceado.txt") -> dict:
     """Cria ``train_balanceado.txt`` repetindo as imagens que contêm classes raras.
 
     Cada classe rara recebe um fator ``k = ceil(alvo * n_ref / n_rara)``, limitado
     a ``max_repeticoes``. Uma imagem é repetida pelo maior fator entre as classes
     raras que ela contém. É sobreamostragem simples (sem cópia de arquivos): o
     Ultralytics aceita uma lista .txt de imagens e mantém as repetições.
+
+    ``stems`` restringe a lista a um subconjunto das imagens de treino.
     """
     pasta_labels = destino / "labels" / "train"
     ids_raras = {ID[c]: c for c in raras}
     contagem = Counter()
     por_imagem = {}
-    for txt in sorted(pasta_labels.glob("*.txt")):
+    arquivos = (sorted(pasta_labels.glob("*.txt")) if stems is None
+                else [pasta_labels / f"{s}.txt" for s in stems])
+    for txt in arquivos:
         presentes = Counter()
         for linha in txt.read_text().splitlines():
             if linha.strip():
@@ -313,9 +318,98 @@ def gerar_lista_balanceada(destino: Path, raras=("semaforo_amarelo", "semaforo_a
         k = max([fatores[ids_raras[c]] for c in presentes if c in ids_raras] or [1])
         repetidas += k > 1
         linhas.extend([f"./images/train/{stem}.jpg"] * k)
-    (destino / "train_balanceado.txt").write_text("\n".join(linhas) + "\n")
+    (destino / saida).write_text("\n".join(linhas) + "\n")
     return {"fatores": fatores, "imagens_repetidas": repetidas, "total_entradas": len(linhas),
             "imagens_originais": len(por_imagem)}
+
+
+def gerar_subconjunto(destino: Path, n_treino: int, n_val: int | None = None, semente: int = 0,
+                      balancear: bool = True, alvo=0.5, max_repeticoes=4) -> dict:
+    """Sorteia ``n_treino`` imagens de treino (e ``n_val`` de validação) e cria um data.yaml próprio.
+
+    Serve para experimentos com orçamento de computação limitado (por exemplo,
+    treino em CPU). O sorteio é reprodutível pela semente, e o balanceamento é
+    recalculado dentro do subconjunto. Gera ``train_sub<N>.txt``,
+    ``val_sub<M>.txt`` e ``data_sub<N>.yaml``.
+    """
+    import random
+
+    destino = Path(destino)
+    rng = random.Random(semente)
+    stems = sorted(p.stem for p in (destino / "labels" / "train").glob("*.txt"))
+    escolhidos = sorted(rng.sample(stems, min(n_treino, len(stems))))
+    nome_tr = f"train_sub{len(escolhidos)}.txt"
+    if balancear:
+        bal = gerar_lista_balanceada(destino, alvo=alvo, max_repeticoes=max_repeticoes, stems=escolhidos,
+                                     saida=nome_tr)
+    else:
+        (destino / nome_tr).write_text("".join(f"./images/train/{s}.jpg\n" for s in escolhidos))
+        bal = None
+    val_stems = sorted(p.stem for p in (destino / "labels" / "val").glob("*.txt"))
+    if n_val:
+        val_stems = sorted(rng.sample(val_stems, min(n_val, len(val_stems))))
+    nome_val = f"val_sub{len(val_stems)}.txt" if n_val else "val.txt"
+    if n_val:
+        (destino / nome_val).write_text("".join(f"./images/val/{s}.jpg\n" for s in val_stems))
+    yaml = destino / f"data_sub{len(escolhidos)}.yaml"
+    yaml.write_text("\n".join([
+        f"# Subconjunto de {len(escolhidos)} imagens de treino (semente {semente}) — percepcao.dataset",
+        f"train: {nome_tr}", f"val: {nome_val}", f"nc: {len(CLASSES)}", "names:",
+    ] + [f"  {i}: {n}" for i, n in enumerate(CLASSES)]) + "\n", encoding="utf-8")
+    return {"data_yaml": str(yaml), "imagens_treino": len(escolhidos), "imagens_val": len(val_stems),
+            "balanceamento": bal, "semente": semente}
+
+
+def baixar_kaggle(destino: Path, usuario: str | None = None, chave: str | None = None,
+                  dataset: str = "solesensei/solesensei_bdd100k", manter_zip: bool = False) -> Path:
+    """Baixa o BDD100K do Kaggle e extrai só o necessário (imagens 100k de treino/val e rótulos).
+
+    Credenciais: argumentos, variáveis ``KAGGLE_USERNAME``/``KAGGLE_KEY`` ou o
+    arquivo ``~/.kaggle/kaggle.json`` (Kaggle → Settings → API → Create New Token).
+    O arquivo tem 8,2 GB; a extração ocupa ~5 GB.
+    """
+    import base64
+    import urllib.request
+    import zipfile
+
+    if not (usuario and chave):
+        usuario, chave = os.environ.get("KAGGLE_USERNAME"), os.environ.get("KAGGLE_KEY")
+    if not (usuario and chave):
+        cfg = Path.home() / ".kaggle" / "kaggle.json"
+        if cfg.exists():
+            d = json.loads(cfg.read_text())
+            usuario, chave = d.get("username"), d.get("key")
+    destino = Path(destino)
+    destino.mkdir(parents=True, exist_ok=True)
+    zip_path = destino / "archive.zip"
+    if not zip_path.exists():
+        req = urllib.request.Request(f"https://www.kaggle.com/api/v1/datasets/download/{dataset}")
+        if usuario and chave:
+            token = base64.b64encode(f"{usuario}:{chave}".encode()).decode()
+            req.add_header("Authorization", f"Basic {token}")
+        parcial = zip_path.with_suffix(".part")
+        with urllib.request.urlopen(req) as r, open(parcial, "wb") as f:
+            total = int(r.headers.get("Content-Length", 0))
+            baixado = 0
+            while bloco := r.read(1 << 22):
+                f.write(bloco)
+                baixado += len(bloco)
+                if total:
+                    print(f"\r{baixado / 1e9:.2f} / {total / 1e9:.2f} GB", end="", flush=True)
+        parcial.rename(zip_path)
+        print()
+    with zipfile.ZipFile(zip_path) as z:
+        membros = [m for m in z.namelist()
+                   if "/images/100k/train/" in m or "/images/100k/val/" in m or m.endswith("_train.json")
+                   or m.endswith("_val.json")]
+        for i, m in enumerate(membros):
+            z.extract(m, destino)
+            if i % 5000 == 0:
+                print(f"\rextraindo {i}/{len(membros)}", end="", flush=True)
+    print()
+    if not manter_zip:
+        zip_path.unlink()
+    return destino
 
 
 def converter_bdd100k(origem: Path, destino: Path, modo_imagens="auto", balancear=True,

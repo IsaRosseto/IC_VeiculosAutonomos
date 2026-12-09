@@ -29,6 +29,10 @@ codigo/
 Todos os comandos partem de `codigo/`.
 
 ```bash
+# 0. Download do BDD100K pelo Kaggle (8,2 GB; precisa do token da API em ~/.kaggle/kaggle.json,
+#    gerado em kaggle.com → Settings → API → Create New Token). Extrai só o necessário (~5 GB).
+python ic.py baixar --destino ./bdd100k
+
 # 1. Conversão (uma vez). Gera data/bdd100k_pt/{data.yaml, data_balanceado.yaml, train.txt, val.txt,
 #    train_balanceado.txt, labels/, images/ (links), faixas_val.json, estatisticas.json}
 python ic.py converter --origem ./bdd100k --destino ./data/bdd100k_pt
@@ -57,6 +61,13 @@ python ic.py benchmark --device cpu --imgsz 640 320 --saida ../resultados/benchm
 
 # 8. Sistema integrado em um vídeo (gera vídeo anotado + CSV com comando/direção por quadro)
 python ic.py rodar --pesos runs/ic/v11m_s0/weights/best.pt --fonte video.mp4 --saida saida.mp4
+```
+
+Para experimentos com pouca computação (por exemplo, sem GPU), dá para sortear um subconjunto reprodutível e treinar com ele:
+
+```bash
+python ic.py subconjunto --n-treino 8000 --n-val 1000 --semente 0     # gera data/bdd100k_pt/data_sub8000.yaml
+python ic.py treinar --data data/bdd100k_pt/data_sub8000.yaml --modelos v8n v10n v11n 26n --epochs 6 --device cpu
 ```
 
 O treino pode ser interrompido a qualquer momento: rodar o mesmo comando de novo retoma de `last.pt`. Runs concluídos (com `concluido.json`) são pulados. Para começar do zero, use `--recomecar`.
