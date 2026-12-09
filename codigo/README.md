@@ -8,18 +8,27 @@ Todos os comandos abaixo devem ser executados **de dentro desta pasta**.
 
 ```
 codigo/
-├── ic.py                       Linha de comando única (subcomandos abaixo)
-├── percepcao/                  Pacote com os módulos do pipeline
-│   ├── classes.py              13 classes em português; semáforo separado por cor
-│   ├── dataset.py              BDD100K JSON → YOLO, listas train/val, balanceamento
-│   ├── treino.py               Protocolo idêntico para as 4 arquiteturas, várias sementes
-│   ├── avaliacao.py            Tabelas I–IV, figura, Friedman + Wilcoxon
-│   ├── faixa.py                Módulo de faixa (clássico e proposto)
-│   ├── faixa_sintetica.py      Cenas de pista com verdade de campo
-│   ├── avaliacao_faixa.py      Métricas do módulo de faixa
-│   ├── sistema.py              Integração: direção + parada em semáforo vermelho
-│   └── benchmark.py            Parâmetros, GFLOPs e latência
-├── testes/                     pytest
+├── ic.py                         Linha de comando única (subcomandos abaixo)
+├── percepcao/                    Pacote com os módulos, um subpacote por tema
+│   ├── dados/
+│   │   ├── classes.py            13 classes em português; semáforo separado por cor
+│   │   └── bdd100k.py            Download, conversão JSON → YOLO, listas, subconjuntos, balanceamento
+│   ├── deteccao/
+│   │   ├── treino.py             Protocolo idêntico para as arquiteturas, várias sementes
+│   │   ├── avaliacao.py          Tabelas I–IV, figura, Friedman + Wilcoxon
+│   │   └── benchmark.py          Parâmetros, GFLOPs e latência
+│   ├── semaforos/
+│   │   ├── cor.py                Cor do semáforo por HSV
+│   │   └── classificador.py      Classificador de cor (2º estágio) e AP50 por cor
+│   ├── placas/
+│   │   └── classificador.py      Tipo da placa (GTSRB + classe "outra")
+│   ├── faixas/
+│   │   ├── geometrica.py         Canny + Hough (clássico e proposto)
+│   │   ├── sintetica.py          Cenas de pista com verdade de campo
+│   │   ├── segmentacao.py        YOLO11n-seg + ajuste geométrico
+│   │   └── avaliacao.py          Métricas (sintético e BDD100K)
+│   └── sistema.py                Junção dos módulos e decisão (seguir / reduzir / parar)
+├── testes/                       pytest
 └── requirements.txt
 ```
 
@@ -32,10 +41,13 @@ codigo/
 | Gerar tabelas, figura e estatística | `python ic.py relatorio` |
 | Avaliar o módulo de faixa | `python ic.py faixa-sintetico` / `python ic.py faixa-bdd` |
 | Medir custo computacional | `python ic.py benchmark --device 0` |
-| Rodar o sistema integrado num vídeo | `python ic.py rodar --pesos runs/ic/v11m_s0/weights/best.pt --fonte video.mp4` |
+| Classificador de cor do semáforo | `python ic.py semaforos-preparar` → `semaforos-treinar` → `semaforos-avaliar` |
+| Classificador de tipo de placa | `python ic.py placas-preparar` → `placas-treinar` → `placas-avaliar` |
+| Segmentação de faixa | `python ic.py faixas-seg-preparar` → `faixas-seg-treinar` → `faixas-seg-avaliar` |
+| Rodar o sistema integrado num vídeo ou pasta | `python ic.py rodar --pesos <detector> --pesos-placas <placas> --fonte video.mp4` |
 | Rodar os testes | `python -m pytest testes -q` |
 
-Detalhes em [docs/09-pipeline-final.md](../docs/09-pipeline-final.md).
+Detalhes em [docs/08-pipeline-final.md](../docs/08-pipeline-final.md).
 
 ## Fase preliminar (registro)
 

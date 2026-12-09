@@ -320,6 +320,18 @@ def cmd_faixas_seg_preparar(a):
     print(preparar_dataset(a.dataset, a.json_treino, a.destino, a.n_treino, a.n_val))
 
 
+def cmd_faixas_seg_treinar(a):
+    from ultralytics import YOLO
+
+    pesos = a.modelo
+    if a.pesos_dir and (Path(a.pesos_dir) / pesos).exists():
+        pesos = str(Path(a.pesos_dir) / pesos)
+    YOLO(pesos).train(data=str((Path(a.data) / "data.yaml").resolve()), epochs=a.epochs, imgsz=a.imgsz,
+                      batch=a.batch, device=a.device, workers=a.workers, optimizer="SGD", lr0=0.01,
+                      momentum=0.937, close_mosaic=max(1, a.epochs // 4), seed=0, deterministic=True, patience=0,
+                      project=str(Path(a.projeto).resolve()), name=a.nome, exist_ok=True)
+
+
 def cmd_faixas_seg_avaliar(a):
     from percepcao.faixas.avaliacao import DETECTORES_BDD, avaliar_bdd
     from percepcao.faixas.segmentacao import DetectorFaixaSeg
@@ -495,6 +507,19 @@ def main(argv=None):
     s.add_argument("--n-treino", type=int, default=6000)
     s.add_argument("--n-val", type=int, default=500)
     s.set_defaults(f=cmd_faixas_seg_preparar)
+
+    s = sub.add_parser("faixas-seg-treinar", help="treina a segmentação das marcações de faixa (YOLO11n-seg)")
+    s.add_argument("--data", default="data/faixas_seg")
+    s.add_argument("--modelo", default="yolo11n-seg.pt")
+    s.add_argument("--pesos-dir", default=None)
+    s.add_argument("--epochs", type=int, default=6)
+    s.add_argument("--imgsz", type=int, default=640)
+    s.add_argument("--batch", type=int, default=16)
+    s.add_argument("--device", default=None)
+    s.add_argument("--workers", type=int, default=4)
+    s.add_argument("--projeto", default="runs/faixas")
+    s.add_argument("--nome", default="yolo11n_seg_faixas")
+    s.set_defaults(f=cmd_faixas_seg_treinar)
 
     s = sub.add_parser("faixas-seg-avaliar", help="compara geométrico x segmentação nas anotações de faixa do BDD100K")
     s.add_argument("--pesos", required=True)

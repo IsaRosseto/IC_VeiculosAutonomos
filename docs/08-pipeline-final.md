@@ -10,19 +10,28 @@ Código usado na etapa final da IC: as quatro arquiteturas com o esquema de clas
 
 ```
 codigo/
-├── ic.py                       ← linha de comando única (subcomandos abaixo)
-├── percepcao/
-│   ├── classes.py              ← 13 classes em português; semáforo separado por cor
-│   ├── dataset.py              ← BDD100K JSON → YOLO, listas train/val, balanceamento
-│   ├── treino.py               ← protocolo idêntico para as 4 arquiteturas, várias sementes
-│   ├── avaliacao.py            ← Tabelas I–IV, figura, Friedman + Wilcoxon (Holm)
-│   ├── faixa.py                ← módulo geométrico (Canny + Hough) clássico e proposto
-│   ├── faixa_sintetica.py      ← cenas de pista com verdade de campo exata
-│   ├── avaliacao_faixa.py      ← métricas do módulo de faixa (sintético e BDD100K)
-│   ├── sistema.py              ← integração: direção (PD) + parada em semáforo vermelho e placa pare
-│   ├── placas.py               ← segundo estágio: tipo da placa (GTSRB + classe "outra")
-│   └── benchmark.py            ← parâmetros, GFLOPs e latência
-└── testes/                     ← pytest (python -m pytest testes)
+├── ic.py                         Linha de comando única (subcomandos abaixo)
+├── percepcao/                    Pacote com os módulos, um subpacote por tema
+│   ├── dados/
+│   │   ├── classes.py            13 classes em português; semáforo separado por cor
+│   │   └── bdd100k.py            Download, conversão JSON → YOLO, listas, subconjuntos, balanceamento
+│   ├── deteccao/
+│   │   ├── treino.py             Protocolo idêntico para as arquiteturas, várias sementes
+│   │   ├── avaliacao.py          Tabelas I–IV, figura, Friedman + Wilcoxon
+│   │   └── benchmark.py          Parâmetros, GFLOPs e latência
+│   ├── semaforos/
+│   │   ├── cor.py                Cor do semáforo por HSV
+│   │   └── classificador.py      Classificador de cor (2º estágio) e AP50 por cor
+│   ├── placas/
+│   │   └── classificador.py      Tipo da placa (GTSRB + classe "outra")
+│   ├── faixas/
+│   │   ├── geometrica.py         Canny + Hough (clássico e proposto)
+│   │   ├── sintetica.py          Cenas de pista com verdade de campo
+│   │   ├── segmentacao.py        YOLO11n-seg + ajuste geométrico
+│   │   └── avaliacao.py          Métricas (sintético e BDD100K)
+│   └── sistema.py                Junção dos módulos e decisão (seguir / reduzir / parar)
+├── testes/                       pytest
+└── requirements.txt
 ```
 
 ## Fluxo completo
