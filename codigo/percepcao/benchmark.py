@@ -49,5 +49,4 @@ def medir(pesos: str, imgsz: int = 640, device: str = "cpu", repeticoes: int = 3
         "total_ms_mediana": round(float(np.median(total)), 1),
         "total_ms_p90": round(float(np.percentile(total, 90)), 1),
         "fps": round(1000.0 / float(np.median(total)), 2),
-        "sem_nms": bool(getattr(modelo.model, "end2end", False)),
     }

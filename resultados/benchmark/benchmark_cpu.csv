@@ -1,0 +1,17 @@
+pesos,imgsz,device,threads,parametros_m,gflops,inferencia_ms_mediana,total_ms_mediana,total_ms_p90,fps,modelo
+yolov8m.pt,640,cpu,3,25.9,79.3,130.4,132.9,156.6,7.52,YOLOv8m
+yolov8m.pt,320,cpu,3,25.9,19.8,42.6,43.8,45.6,22.81,YOLOv8m
+yolov10m.pt,640,cpu,3,16.58,64.6,104.8,106.8,109.8,9.36,YOLOv10m
+yolov10m.pt,320,cpu,3,16.58,16.1,39.1,40.4,42.5,24.78,YOLOv10m
+yolo11m.pt,640,cpu,3,20.11,68.6,140.3,143.7,152.7,6.96,YOLOv11m
+yolo11m.pt,320,cpu,3,20.11,17.1,48.0,49.3,69.6,20.28,YOLOv11m
+yolo26m.pt,640,cpu,3,21.9,75.6,135.5,138.4,145.4,7.22,YOLO26m
+yolo26m.pt,320,cpu,3,21.9,18.9,46.7,48.0,53.5,20.84,YOLO26m
+yolov8n.pt,640,cpu,3,3.16,8.9,24.9,27.0,29.0,37.07,YOLOv8n
+yolov8n.pt,320,cpu,3,3.16,2.2,11.2,12.3,12.6,81.18,YOLOv8n
+yolov10n.pt,640,cpu,3,2.78,8.8,24.0,26.1,26.5,38.33,YOLOv10n
+yolov10n.pt,320,cpu,3,2.78,2.2,11.1,12.2,12.4,82.2,YOLOv10n
+yolo11n.pt,640,cpu,3,2.62,6.7,24.2,26.2,29.7,38.14,YOLOv11n
+yolo11n.pt,320,cpu,3,2.62,1.7,11.5,12.5,12.9,80.29,YOLOv11n
+yolo26n.pt,640,cpu,3,2.57,6.2,25.0,27.1,28.7,36.9,YOLO26n
+yolo26n.pt,320,cpu,3,2.57,1.5,11.3,12.2,12.8,81.79,YOLO26n
