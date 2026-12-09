@@ -54,10 +54,15 @@ def _protocolo(a):
     from percepcao.deteccao.treino import Protocolo
 
     p = Protocolo(epochs=a.epochs, batch=a.batch, imgsz=a.imgsz)
+    if getattr(a, "horas", None):
+        # orçamento de tempo: o Ultralytics reestima o número de épocas após a 1ª época para caber nesse tempo
+        p.extras["time"] = a.horas
     if getattr(a, "warmup_epochs", None) is not None:
         p.warmup_epochs = a.warmup_epochs
     if getattr(a, "close_mosaic", None) is not None:
         p.close_mosaic = a.close_mosaic
+    elif getattr(a, "horas", None):
+        p.close_mosaic = 2  # com orçamento de tempo o nº de épocas só é conhecido depois da 1ª época
     elif a.epochs < 40:
         p.close_mosaic = max(1, a.epochs // 4)  # treinos curtos: desliga o mosaico só no último quarto
     return p
@@ -387,6 +392,8 @@ def main(argv=None):
         s.add_argument("--device", default=None)
         s.add_argument("--workers", type=int, default=None)
         s.add_argument("--pesos-dir", default=None, help="pasta com os .pt pré-treinados (opcional)")
+        s.add_argument("--horas", type=float, default=None,
+                       help="orçamento de tempo por modelo, em horas (substitui --epochs; mesmo orçamento para todos)")
         s.add_argument("--warmup-epochs", type=float, default=None,
                        help="épocas de aquecimento da taxa de aprendizado (padrão 3; use menos ao continuar um treino)")
         s.add_argument("--close-mosaic", type=int, default=None,

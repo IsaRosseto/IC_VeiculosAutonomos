@@ -109,6 +109,7 @@ IC_VeiculosAutonomos/
 | Entender o objetivo, o dataset e os modelos | [docs/01-visao-geral.md](docs/01-visao-geral.md) |
 | Preparar o ambiente | [docs/02-instalacao.md](docs/02-instalacao.md) |
 | Rodar o pipeline (todos os comandos) | [docs/08-pipeline-final.md](docs/08-pipeline-final.md) |
+| **Rodar o treino completo na GPU até um horário-limite** | [docs/10-rodar-na-rtx.md](docs/10-rodar-na-rtx.md) |
 | Ver o índice dos resultados | [docs/09-resultados.md](docs/09-resultados.md) |
 | Entender termos como mAP, IoU, época, batch | [docs/06-glossario.md](docs/06-glossario.md) |
 | Ver a lista de problemas encontrados e corrigidos | [docs/05-problemas-conhecidos.md](docs/05-problemas-conhecidos.md) |

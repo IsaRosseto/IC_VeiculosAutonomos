@@ -1,6 +1,6 @@
 # 9. Resultados
 
-[← Pipeline final](08-pipeline-final.md) · [Índice](../README.md)
+[← Pipeline final](08-pipeline-final.md) · [Índice](../README.md) · [Próximo: Rodar na GPU →](10-rodar-na-rtx.md)
 
 ---
 
