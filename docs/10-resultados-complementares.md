@@ -4,7 +4,7 @@
 
 ---
 
-Resultados obtidos com o pipeline final que não dependem de treino em GPU: o módulo de faixa em cenas sintéticas e em imagens reais do BDD100K, e o custo computacional das arquiteturas. Os CSVs estão em [`resultados/faixa_sintetico/`](../resultados/faixa_sintetico/) e [`resultados/benchmark/`](../resultados/benchmark/).
+Resultados obtidos com o pipeline final que não dependem de treino em GPU: o módulo de faixa em cenas sintéticas e em imagens reais do BDD100K, e o custo computacional das arquiteturas. Os CSVs estão em [`resultados/faixas/geometrica_sintetico/`](../resultados/faixas/geometrica_sintetico/) e [`resultados/deteccao/custo_computacional/`](../resultados/deteccao/custo_computacional/).
 
 > [!IMPORTANT]
 > As cenas de faixa são **sintéticas** (geradas por projeção de câmera pinhole, com verdade de campo exata). Elas medem o comportamento do algoritmo em condições controladas, mas não substituem a avaliação em imagens reais: o comando `python ic.py faixa-bdd` faz essa avaliação com as anotações de faixa do BDD100K.
@@ -56,7 +56,7 @@ Resultados obtidos com o pipeline final que não dependem de treino em GPU: o m�
 - No cenário **adverso** o proposto detecta os dois lados um pouco menos (0,56 contra 0,61), porque rejeita bordas de sombra e carro. Ainda assim tem mais quadros corretos e erro de δ 6× menor.
 - Custo: ~3 ms por quadro em 640×360 na CPU, contra ~1 ms do clássico. É desprezível perto dos ~100 ms do YOLO "m" na mesma CPU.
 
-![Exemplos: clássico (esquerda) e proposto (direita)](../resultados/faixa_sintetico/exemplos.jpg)
+![Exemplos: clássico (esquerda) e proposto (direita)](../resultados/faixas/geometrica_sintetico/exemplos.jpg)
 
 ### Sequências com oclusões
 
@@ -75,7 +75,7 @@ Numa pista reta, o ponto de fuga só se move com a **guinada** do veículo, não
 
 ## Módulo de faixa no BDD100K (imagens reais)
 
-`python ic.py faixa-bdd --limite 2000`: 2.000 imagens sorteadas da validação (semente 0). Destas, **861** têm as duas bordas da faixa do veículo anotadas e entram na avaliação. Arquivos em [`resultados/faixa_bdd/`](../resultados/faixa_bdd/).
+`python ic.py faixa-bdd --limite 2000`: 2.000 imagens sorteadas da validação (semente 0). Destas, **861** têm as duas bordas da faixa do veículo anotadas e entram na avaliação. Arquivos em [`resultados/faixas/geometrica_bdd/`](../resultados/faixas/geometrica_bdd/).
 
 **Verdade de campo.** Para cada imagem, entre as marcações anotadas como paralelas à via (sem faixa de pedestre), ficam só as íngremes na imagem (|dx/dy| < 2,5) que chegam à parte de baixo (abaixo de 0,6·h). A borda esquerda é a mais próxima do centro pela esquerda e a direita, a mais próxima pela direita. Tudo é medido na linha y = 0,8·h, acima do capô. As anotações do BDD marcam os dois lados da pintura e incluem meio-fio, então a verdade de campo tem alguns pixels de incerteza.
 
@@ -87,7 +87,7 @@ Numa pista reta, o ponto de fuga só se move com a **guinada** do veículo, não
 
 "Acerto" é a fração das 861 imagens com o erro abaixo do limiar, contando como erro as imagens sem detecção. Na variante "sem capô", a ROI termina em 85% da altura. Esse valor foi fixado antes, sem ajuste nestes dados.
 
-![Exemplos no BDD100K: verde = anotação, azul/laranja = detecção](../resultados/faixa_bdd/exemplos.jpg)
+![Exemplos no BDD100K: verde = anotação, azul/laranja = detecção](../resultados/faixas/geometrica_bdd/exemplos.jpg)
 
 **Leitura:**
 
@@ -120,7 +120,7 @@ CPU Intel Xeon 2,3 GHz (3 threads), imagem de 1280×720 redimensionada pelo Ultr
 
 ## Treino em CPU das 4 arquiteturas (nano) no BDD100K
 
-Experimento completo, com dados reais: YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n treinados com o mesmo protocolo em 8.000 imagens do BDD100K (6 épocas, 640 px, SGD, semente 0), sem GPU, e avaliados nas 10.000 imagens de validação. Resultados, pesos e análise em [`resultados/treino_cpu_sub8000/`](../resultados/treino_cpu_sub8000/README.md).
+Experimento completo, com dados reais: YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n treinados com o mesmo protocolo em 8.000 imagens do BDD100K (6 épocas, 640 px, SGD, semente 0), sem GPU, e avaliados nas 10.000 imagens de validação. Resultados, pesos e análise em [`resultados/deteccao/treino_cpu_nano/`](../resultados/deteccao/treino_cpu_nano/README.md).
 
 | Métrica | YOLOv8n | YOLOv10n | YOLOv11n | YOLO26n |
 |---|---:|---:|---:|---:|
@@ -139,7 +139,7 @@ Esse teste encontrou um bug que afetaria o treino real: com `images/val` como li
 
 ## O que falta rodar (precisa do BDD100K e da GPU)
 
-1. `ic.py converter` (já testado aqui com o BDD100K completo: 69.863 + 10.000 imagens, [estatísticas](../resultados/dataset_bdd100k/README.md)) + `ic.py sanidade`.
+1. `ic.py converter` (já testado aqui com o BDD100K completo: 69.863 + 10.000 imagens, [estatísticas](../resultados/dataset/README.md)) + `ic.py sanidade`.
 2. `ic.py treinar` com as 4 arquiteturas e 3 sementes (~12 treinos de ~21 h na RTX 4060; dá para começar com 1 semente e ir somando).
 3. `ic.py avaliar` + `ic.py relatorio`: gera as Tabelas I–IV com média ± desvio e os testes de Friedman/Wilcoxon.
 4. Se possível, uma execução sem balanceamento (`data.yaml`) para medir o efeito do balanceamento no AP do semáforo amarelo.

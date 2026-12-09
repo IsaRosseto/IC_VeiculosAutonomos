@@ -1,4 +1,4 @@
-# `dataset_bdd100k/` — estatísticas do BDD100K convertido
+# `dataset/` — estatísticas do BDD100K convertido
 
 [← resultados](../README.md)
 

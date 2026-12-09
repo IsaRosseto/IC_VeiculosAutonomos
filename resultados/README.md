@@ -13,12 +13,12 @@
 | Pasta | Conteúdo | Análise |
 |---|---|---|
 | [`placas/`](placas/) | Classificador do tipo de placa (GTSRB + classe "outra"): acurácia no teste do GTSRB, verificação em placas reais do BDD100K, pesos e exemplos | [placas/README.md](placas/README.md) |
-| [`treino_cpu_sub8000/`](treino_cpu_sub8000/) | Treino das 4 arquiteturas nano no BDD100K (8.000 imagens, 6 épocas, CPU), avaliação na validação completa, pesos `best.pt` | [treino_cpu_sub8000/README.md](treino_cpu_sub8000/README.md) |
-| [`dataset_bdd100k/`](dataset_bdd100k/) | Instâncias e imagens por classe no BDD100K convertido, balanceamento | [dataset_bdd100k/README.md](dataset_bdd100k/README.md) |
-| [`faixa_bdd/`](faixa_bdd/) | Módulo de faixa nas anotações de faixa do BDD100K (imagens reais) | [docs/10](../docs/10-resultados-complementares.md#módulo-de-faixa-no-bdd100k-imagens-reais) |
-| [`deteccoes/`](deteccoes/) | 20 imagens reais do BDD100K processadas pelo sistema integrado (faixa + semáforos + decisão), com o YOLOv10n treinado e com pesos do COCO | [deteccoes/README.md](deteccoes/README.md) |
-| [`faixa_sintetico/`](faixa_sintetico/) | Módulo de faixa (clássico × proposto) em 8 cenários sintéticos e em sequências com oclusão | [docs/10](../docs/10-resultados-complementares.md#módulo-de-faixa) |
-| [`benchmark/`](benchmark/) | Parâmetros, GFLOPs e latência em CPU das 8 variantes (m e n) | [docs/10](../docs/10-resultados-complementares.md#custo-computacional) |
+| [`treino_cpu_sub8000/`](deteccao/treino_cpu_nano/) | Treino das 4 arquiteturas nano no BDD100K (8.000 imagens, 6 épocas, CPU), avaliação na validação completa, pesos `best.pt` | [treino_cpu_sub8000/README.md](deteccao/treino_cpu_nano/README.md) |
+| [`dataset_bdd100k/`](dataset/) | Instâncias e imagens por classe no BDD100K convertido, balanceamento | [dataset_bdd100k/README.md](dataset/README.md) |
+| [`faixa_bdd/`](faixas/geometrica_bdd/) | Módulo de faixa nas anotações de faixa do BDD100K (imagens reais) | [docs/10](../docs/10-resultados-complementares.md#módulo-de-faixa-no-bdd100k-imagens-reais) |
+| [`deteccoes/`](sistema_integrado/) | 20 imagens reais do BDD100K processadas pelo sistema integrado (faixa + semáforos + decisão), com o YOLOv10n treinado e com pesos do COCO | [deteccoes/README.md](sistema_integrado/README.md) |
+| [`faixa_sintetico/`](faixas/geometrica_sintetico/) | Módulo de faixa (clássico × proposto) em 8 cenários sintéticos e em sequências com oclusão | [docs/10](../docs/10-resultados-complementares.md#módulo-de-faixa) |
+| [`benchmark/`](deteccao/custo_computacional/) | Parâmetros, GFLOPs e latência em CPU das 8 variantes (m e n) | [docs/10](../docs/10-resultados-complementares.md#custo-computacional) |
 
 Os resultados dos treinos no BDD100K devem ser gerados com `python ic.py avaliar` e `python ic.py relatorio` ([docs/09](../docs/09-pipeline-final.md)) e copiados para uma pasta nova aqui (por exemplo `treinos_finais/`), com `RESULTADOS.md`, os CSVs das tabelas, `estatistica.json` e a figura.
 

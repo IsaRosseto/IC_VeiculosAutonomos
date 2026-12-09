@@ -6,7 +6,7 @@ Saída do sistema integrado (`python ic.py rodar`) em 20 imagens reais de valida
 
 | Pasta | Modelo |
 |---|---|
-| [`yolov10n_bdd_cpu/`](yolov10n_bdd_cpu/) | **YOLOv10n treinado no BDD100K** neste repositório ([treino em CPU](../treino_cpu_sub8000/README.md)); prevê a cor do semáforo diretamente |
+| [`yolov10n_bdd_cpu/`](yolov10n_bdd_cpu/) | **YOLOv10n treinado no BDD100K** neste repositório ([treino em CPU](../deteccao/treino_cpu_nano/README.md)); prevê a cor do semáforo diretamente |
 | [`yolo11m_coco/`](yolo11m_coco/) | YOLOv11m com pesos do COCO, sem treino no BDD100K; cor do semáforo por HSV |
 
 ## YOLOv10n treinado no BDD100K
@@ -27,7 +27,7 @@ Comando usado (de dentro de `codigo/`):
 
 ```bash
 python ic.py rodar --pesos yolo11m.pt --fonte <pasta com as imagens> \
-    --saida ../resultados/deteccoes/yolo11m_coco --titulo "YOLOv11m (COCO) + faixa" --independentes
+    --saida ../resultados/sistema_integrado/yolo11m_coco --titulo "YOLOv11m (COCO) + faixa" --independentes
 ```
 
 `--independentes` zera a memória temporal a cada imagem e repete o quadro pela janela de votação (5 quadros), como se o veículo estivesse parado olhando a cena. Em vídeo, a votação usa quadros consecutivos de verdade.

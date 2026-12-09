@@ -1,6 +1,6 @@
-# `treino_cpu_sub8000/` — treino das 4 arquiteturas (versão nano) no BDD100K, em CPU
+# `deteccao/treino_cpu_nano/` — treino das 4 arquiteturas (versão nano) no BDD100K, em CPU
 
-[← resultados](../README.md)
+[← resultados](../../README.md)
 
 Experimento complementar ao artigo: as quatro arquiteturas comparadas, em versão **nano**, treinadas no BDD100K real com o esquema de 13 classes em português, sob o mesmo protocolo. Foi feito numa máquina **sem GPU** (4 núcleos de CPU), por isso usa um subconjunto do treino e poucas épocas.
 
@@ -59,7 +59,7 @@ Relatório gerado automaticamente: [`RESULTADOS.md`](RESULTADOS.md) (Tabelas I�
 - Neste regime (modelos nano, poucas épocas), o **YOLOv10n** foi o melhor em todas as métricas globais e em AP50 de todas as classes de interesse, e a diferença para v8n e v11n é estatisticamente significativa.
 - O **YOLOv11n** ficou em último. No artigo (versões "m", treino completo) o YOLOv11m foi o melhor. As duas coisas não se contradizem, porque a ordem entre arquiteturas pode mudar com o tamanho do modelo e com o tempo de treino. É mais um motivo para repetir o treino completo com várias sementes antes de afirmar qual arquitetura é melhor.
 - O **semáforo amarelo** é o gargalo: AP50 entre 0,05 e 0,08 em todos os modelos, mesmo com as imagens repetidas 4×. Com só 231 imagens com amarelo no subconjunto, o modelo quase não aprende a classe. No treino completo são 2.048 imagens (×4). Nas imagens de exemplo, o modelo chega a classificar um amarelo aceso como vermelho.
-- O **semáforo apagado** (AP50 ≈ 0,22) fica abaixo de vermelho e verde, apesar de ter muitas amostras. Isso confirma que a dificuldade dele é a ambiguidade visual, não a quantidade ([estatísticas do dataset](../dataset_bdd100k/README.md)).
+- O **semáforo apagado** (AP50 ≈ 0,22) fica abaixo de vermelho e verde, apesar de ter muitas amostras. Isso confirma que a dificuldade dele é a ambiguidade visual, não a quantidade ([estatísticas do dataset](../../dataset/README.md)).
 - As curvas de treino ([`*/results.png`](v10n_s0/results.png)) ainda estavam subindo na época 6: com mais épocas todos os modelos melhorariam.
 - Latência medida na validação (CPU, 640): ~20 ms de inferência por imagem para os quatro.
 
@@ -74,4 +74,4 @@ Relatório gerado automaticamente: [`RESULTADOS.md`](RESULTADOS.md) (Tabelas I�
 | `<modelo>_s0/args.yaml`, `concluido.json` | Parâmetros exatos do treino e ambiente |
 | `<modelo>_s0/val/` | Matriz de confusão normalizada, curva PR e um lote de predições da validação |
 
-Imagens do YOLOv10n treinado em cenas reais: [`../deteccoes/yolov10n_bdd_cpu/`](../deteccoes/yolov10n_bdd_cpu/).
+Imagens do YOLOv10n treinado em cenas reais: [`../deteccoes/yolov10n_bdd_cpu/`](../../sistema_integrado/yolov10n_bdd_cpu/).

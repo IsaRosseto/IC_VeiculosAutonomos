@@ -53,12 +53,12 @@ python ic.py avaliar --data ./data/bdd100k_pt/data.yaml --runs runs/ic --saida r
 python ic.py relatorio --saida resultados_finais
 
 # 6. Módulo de faixa
-python ic.py faixa-sintetico --saida ../resultados/faixa_sintetico
-python ic.py faixa-bdd --dataset ./data/bdd100k_pt --saida ../resultados/faixa_bdd
+python ic.py faixa-sintetico --saida ../resultados/faixas/geometrica_sintetico
+python ic.py faixa-bdd --dataset ./data/bdd100k_pt --saida ../resultados/faixas/geometrica_bdd
 
 # 7. Custo computacional (na GPU e na CPU / placa embarcada)
-python ic.py benchmark --device 0   --imgsz 640 --saida ../resultados/benchmark
-python ic.py benchmark --device cpu --imgsz 640 320 --saida ../resultados/benchmark
+python ic.py benchmark --device 0   --imgsz 640 --saida ../resultados/deteccao/custo_computacional
+python ic.py benchmark --device cpu --imgsz 640 320 --saida ../resultados/deteccao/custo_computacional
 
 # 8. Sistema integrado em um vídeo (gera vídeo anotado + CSV com comando/direção por quadro)
 python ic.py rodar --pesos runs/ic/v11m_s0/weights/best.pt --fonte video.mp4 --saida saida.mp4
@@ -108,7 +108,7 @@ Com uma semente, os blocos são as 13 classes; com três sementes, 39 blocos (cl
 
 ## Módulo de faixa
 
-O [`faixa.py`](../codigo/percepcao/faixa.py) tem duas configurações:
+O [`faixa.py`](../codigo/percepcao/faixas/geometrica.py) tem duas configurações:
 
 - **Clássico** (`DetectorFaixa.classico()`): o método descrito no artigo, ou seja, metade inferior da imagem, Gaussiano, Canny com limiares fixos (50/150), Hough e retas médias. Serve de linha de base.
 - **Proposto** (`DetectorFaixa()`):
@@ -133,9 +133,9 @@ O [`sistema.py`](../codigo/percepcao/sistema.py) junta os dois módulos:
 - **Parada:** só considera semáforos com confiança ≥ 0,45, altura ≥ 1,2% do quadro, na faixa central horizontal (15–85%) e acima de 65% da altura. Entre vários, vale o maior (mais próximo). O comando `parar` exige vermelho em 3 dos últimos 5 quadros; a liberação exige verde em 2 quadros ou 15 quadros sem semáforo relevante. Amarelo, ou um vermelho isolado, gera `reduzir`.
 
 - **Pesos sem treino no BDD100K:** com pesos do COCO (que têm uma única classe de semáforo), a cor é classificada por HSV no recorte da caixa (`cor_semaforo_hsv`) e as demais classes são mapeadas para o esquema em português. Isso permite testar o sistema antes do treino. Na escolha do semáforo relevante, um semáforo aceso tem prioridade sobre um apagado.
-- **Imagens:** `python ic.py rodar --fonte <pasta> --saida <pasta_saida> --independentes` salva uma imagem anotada por entrada (exemplos em [`resultados/deteccoes/`](../resultados/deteccoes/)).
+- **Imagens:** `python ic.py rodar --fonte <pasta> --saida <pasta_saida> --independentes` salva uma imagem anotada por entrada (exemplos em [`resultados/sistema_integrado/`](../resultados/sistema_integrado/)).
 
-- **Placas:** com `--pesos-placas`, cada caixa `placa_transito` é recortada e classificada por tipo ([`placas.py`](../codigo/percepcao/placas.py)). A placa **pare** (à frente ou à direita, altura ≥ 2% do quadro, em 2 dos últimos 5 quadros) gera `parar` por 30 quadros; a mesma placa só volta a valer depois de sumir de vista. Placas de **limite de velocidade** atualizam `limite_velocidade`. Treino e avaliação em [`resultados/placas/`](../resultados/placas/README.md).
+- **Placas:** com `--pesos-placas`, cada caixa `placa_transito` é recortada e classificada por tipo ([`placas.py`](../codigo/percepcao/placas/classificador.py)). A placa **pare** (à frente ou à direita, altura ≥ 2% do quadro, em 2 dos últimos 5 quadros) gera `parar` por 30 quadros; a mesma placa só volta a valer depois de sumir de vista. Placas de **limite de velocidade** atualizam `limite_velocidade`. Treino e avaliação em [`resultados/placas/`](../resultados/placas/README.md).
 
 Todos esses limiares estão em `ConfigDecisao` e podem ser ajustados para a câmera da RoboRacer.
 
