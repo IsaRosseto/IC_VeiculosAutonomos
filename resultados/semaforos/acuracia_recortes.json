@@ -1,0 +1,80 @@
+{
+  "classificador": {
+    "por_cor": {
+      "semaforo_vermelho": 0.8386666666666667,
+      "semaforo_amarelo": 0.7432712215320911,
+      "semaforo_verde": 0.9633333333333334,
+      "semaforo_apagado": 0.884
+    },
+    "media": 0.8573178053830227,
+    "global": 0.8805940196668673,
+    "confusao": {
+      "semaforo_vermelho": {
+        "semaforo_vermelho": 1258,
+        "semaforo_amarelo": 176,
+        "semaforo_apagado": 48,
+        "semaforo_verde": 18
+      },
+      "semaforo_amarelo": {
+        "semaforo_amarelo": 359,
+        "semaforo_vermelho": 103,
+        "semaforo_verde": 6,
+        "semaforo_apagado": 15
+      },
+      "semaforo_verde": {
+        "semaforo_verde": 1445,
+        "semaforo_apagado": 41,
+        "semaforo_amarelo": 5,
+        "semaforo_vermelho": 9
+      },
+      "semaforo_apagado": {
+        "semaforo_apagado": 1326,
+        "semaforo_verde": 82,
+        "semaforo_amarelo": 31,
+        "semaforo_vermelho": 61
+      }
+    }
+  },
+  "hsv": {
+    "por_cor": {
+      "semaforo_vermelho": 0.686,
+      "semaforo_amarelo": 0.6749482401656315,
+      "semaforo_verde": 0.7186666666666667,
+      "semaforo_apagado": 0.3506666666666667
+    },
+    "media": 0.6075703933747412,
+    "global": 0.5938189845474614,
+    "confusao": {
+      "semaforo_vermelho": {
+        "semaforo_vermelho": 1029,
+        "semaforo_amarelo": 192,
+        "semaforo_apagado": 145,
+        "semaforo_verde": 134
+      },
+      "semaforo_amarelo": {
+        "semaforo_verde": 12,
+        "semaforo_amarelo": 326,
+        "semaforo_vermelho": 122,
+        "semaforo_apagado": 23
+      },
+      "semaforo_verde": {
+        "semaforo_verde": 1078,
+        "semaforo_amarelo": 151,
+        "semaforo_apagado": 248,
+        "semaforo_vermelho": 23
+      },
+      "semaforo_apagado": {
+        "semaforo_amarelo": 587,
+        "semaforo_apagado": 526,
+        "semaforo_verde": 252,
+        "semaforo_vermelho": 135
+      }
+    }
+  },
+  "n": {
+    "semaforo_vermelho": 1500,
+    "semaforo_amarelo": 483,
+    "semaforo_verde": 1500,
+    "semaforo_apagado": 1500
+  }
+}
