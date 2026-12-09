@@ -169,39 +169,61 @@ def cmd_rodar(a):
     from percepcao.sistema import SistemaPercepcao, desenhar_saida
 
     sis = SistemaPercepcao(a.pesos, imgsz=a.imgsz, device=a.device)
+    titulo = a.titulo or (Path(a.pesos).name if a.pesos else "so faixa")
     fonte = Path(a.fonte)
+    saida = Path(a.saida)
+    pasta_imagens = saida.suffix.lower() not in (".mp4", ".avi")
     if fonte.is_dir():
-        quadros = (cv2.imread(str(p)) for p in sorted(fonte.glob("*.jpg")))
+        arquivos = sorted(p for p in fonte.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png"))
+        quadros = ((p.stem, cv2.imread(str(p))) for p in arquivos)
         fps = 5
     else:
         cap = cv2.VideoCapture(str(fonte))
         fps = cap.get(cv2.CAP_PROP_FPS) or 30
 
         def _ler():
+            i = 0
             while True:
                 ok, q = cap.read()
                 if not ok:
                     return
-                yield q
+                yield f"quadro_{i:05d}", q
+                i += 1
         quadros = _ler()
+    if pasta_imagens:
+        saida.mkdir(parents=True, exist_ok=True)
+        log_path = saida / "log.csv"
+    else:
+        log_path = saida.with_suffix(".csv")
     escritor = None
-    with open(Path(a.saida).with_suffix(".csv"), "w", newline="") as f:
+    with open(log_path, "w", newline="") as f:
         log = csv.writer(f)
-        log.writerow(["quadro", "comando", "direcao", "desvio", "semaforo", "faixa_ms", "yolo_ms"])
-        for i, q in enumerate(quadros):
+        log.writerow(["quadro", "comando", "direcao", "desvio", "semaforo", "deteccoes", "faixa_ms", "yolo_ms"])
+        for nome, q in quadros:
             if q is None:
                 continue
+            if a.independentes:
+                # imagens sem relação entre si: zera a memória e repete o quadro como se o
+                # veículo estivesse parado olhando a cena pela janela de votação inteira
+                sis.decisor = type(sis.decisor)(sis.decisor.cfg)
+                sis.faixa.reiniciar()
+                for _ in range(sis.decisor.cfg.janela - 1):
+                    sis(q)
             s = sis(q)
-            log.writerow([i, s.comando, f"{s.direcao:.4f}", "" if s.desvio is None else f"{s.desvio:.4f}",
-                          s.semaforo or "", f"{s.tempo_ms['faixa']:.1f}", f"{s.tempo_ms['yolo']:.1f}"])
-            vis = desenhar_saida(q, s)
+            log.writerow([nome, s.comando, f"{s.direcao:.4f}", "" if s.desvio is None else f"{s.desvio:.4f}",
+                          s.semaforo or "", len(s.deteccoes), f"{s.tempo_ms['faixa']:.1f}",
+                          f"{s.tempo_ms['yolo']:.1f}"])
+            vis = desenhar_saida(q, s, titulo)
+            if pasta_imagens:
+                cv2.imwrite(str(saida / f"{nome}.jpg"), vis, [cv2.IMWRITE_JPEG_QUALITY, 85])
+                continue
             if escritor is None:
                 h, w = vis.shape[:2]
-                escritor = cv2.VideoWriter(str(a.saida), cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
+                escritor = cv2.VideoWriter(str(saida), cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
             escritor.write(vis)
     if escritor:
         escritor.release()
-    print(f"Vídeo: {a.saida}  |  log: {Path(a.saida).with_suffix('.csv')}")
+    print(f"Saída: {saida}  |  log: {log_path}")
 
 
 def main(argv=None):
@@ -282,9 +304,12 @@ def main(argv=None):
     s = sub.add_parser("rodar", help="faixa + YOLO + decisão em um vídeo ou pasta de imagens")
     s.add_argument("--pesos", default=None)
     s.add_argument("--fonte", required=True)
-    s.add_argument("--saida", default="saida.mp4")
+    s.add_argument("--saida", default="saida.mp4", help="arquivo .mp4 ou uma pasta para salvar imagens")
     s.add_argument("--imgsz", type=int, default=640)
     s.add_argument("--device", default=None)
+    s.add_argument("--titulo", default=None, help="texto no canto superior direito")
+    s.add_argument("--independentes", action="store_true",
+                   help="imagens sem relação entre si: zera a memória temporal a cada imagem")
     s.set_defaults(f=cmd_rodar)
 
     a = p.parse_args(argv)

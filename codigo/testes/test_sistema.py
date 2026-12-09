@@ -33,3 +33,26 @@ def test_semaforo_mais_proximo_vence():
     perto = Deteccao("semaforo_verde", 0.8, (600, 50, 660, 200))
     longe = Deteccao("semaforo_vermelho", 0.8, (700, 100, 712, 130))
     assert Decisor().semaforo_relevante([perto, longe], W, H) == "verde"
+
+
+def test_cor_semaforo_hsv():
+    import numpy as np
+
+    from percepcao.sistema import cor_semaforo_hsv
+
+    def semaforo(cor_bgr, pos):
+        img = np.full((60, 24, 3), 25, np.uint8)
+        if cor_bgr is not None:
+            img[pos:pos + 14, 5:19] = cor_bgr
+        return img
+
+    assert cor_semaforo_hsv(semaforo((30, 30, 230), 4)) == "semaforo_vermelho"
+    assert cor_semaforo_hsv(semaforo((20, 200, 240), 23)) == "semaforo_amarelo"
+    assert cor_semaforo_hsv(semaforo((60, 220, 40), 42)) == "semaforo_verde"
+    assert cor_semaforo_hsv(semaforo(None, 0)) == "semaforo_apagado"
+
+
+def test_semaforo_aceso_tem_prioridade_sobre_apagado():
+    apagado = Deteccao("semaforo_apagado", 0.9, (600, 50, 640, 160))
+    verde = Deteccao("semaforo_verde", 0.6, (700, 100, 720, 150))
+    assert Decisor().semaforo_relevante([apagado, verde], W, H) == "verde"
