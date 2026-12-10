@@ -1,0 +1,65 @@
+{
+  "metrica": "ap50",
+  "n_blocos": 13,
+  "alfa": 0.05,
+  "posto_medio": {
+    "v8n": 1.6538461538461537,
+    "v10n": 3.0384615384615383,
+    "v11n": 3.3461538461538463,
+    "26n": 1.9615384615384615
+  },
+  "friedman": {
+    "estatistica": 17.000000000000014,
+    "p": 0.0007067423923370239
+  },
+  "wilcoxon": [
+    {
+      "a": "v8n",
+      "b": "v10n",
+      "diferenca_mediana": 0.009950056771342808,
+      "p": 0.0068359375,
+      "p_holm": 0.0341796875,
+      "significativo": true
+    },
+    {
+      "a": "v8n",
+      "b": "v11n",
+      "diferenca_mediana": 0.011181856307807658,
+      "p": 0.00048828125,
+      "p_holm": 0.0029296875,
+      "significativo": true
+    },
+    {
+      "a": "v8n",
+      "b": "26n",
+      "diferenca_mediana": 0.0005147749251712685,
+      "p": 0.322265625,
+      "p_holm": 0.64453125,
+      "significativo": false
+    },
+    {
+      "a": "v10n",
+      "b": "v11n",
+      "diferenca_mediana": 8.581237350180348e-05,
+      "p": 0.43408203125,
+      "p_holm": 0.64453125,
+      "significativo": false
+    },
+    {
+      "a": "v10n",
+      "b": "26n",
+      "diferenca_mediana": -0.005054438389956006,
+      "p": 0.02392578125,
+      "p_holm": 0.07177734375,
+      "significativo": false
+    },
+    {
+      "a": "v11n",
+      "b": "26n",
+      "diferenca_mediana": -0.005043114352568989,
+      "p": 0.01513671875,
+      "p_holm": 0.060546875,
+      "significativo": false
+    }
+  ]
+}
