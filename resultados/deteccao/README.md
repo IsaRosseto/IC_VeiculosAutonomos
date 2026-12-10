@@ -6,21 +6,21 @@ Detecção de objetos no BDD100K com o esquema de 13 classes em português (pede
 
 | Pasta | Conteúdo |
 |---|---|
-| [`treino_bdd100k/`](treino_bdd100k/README.md) | YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n treinados com o mesmo protocolo no BDD100K e avaliados nas 10.000 imagens de validação. Tabelas I–IV, testes estatísticos e pesos `best.pt` |
-| [`custo_computacional/`](custo_computacional/) | Parâmetros, GFLOPs e latência das versões "m" (as do artigo) e "n" |
+| [`treino_completo/`](treino_completo/README.md) | **Experimento principal.** YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n treinados no BDD100K completo (69.863 imagens) com o mesmo orçamento de tempo (3,38 h cada) e avaliados nas 10.000 imagens de validação. Tabelas I–IV, testes estatísticos e pesos `best.pt` |
+| [`treino_bdd100k/`](treino_bdd100k/README.md) | Experimento anterior com 8.000 imagens de treino e 6 épocas |
+| [`custo_computacional/`](custo_computacional/) | Parâmetros, GFLOPs e latência das versões "m" e "n" |
 
-## Treino das quatro arquiteturas
+## Treino das quatro arquiteturas (BDD100K completo)
 
 | Métrica | YOLOv8n | YOLOv10n | YOLOv11n | YOLO26n |
 |---|---:|---:|---:|---:|
-| mAP50 | 0,282 | **0,295** | 0,268 | 0,280 |
-| mAP50-95 | 0,138 | **0,148** | 0,131 | 0,142 |
-| Precision | 0,490 | **0,491** | 0,460 | 0,469 |
-| Recall | 0,294 | **0,309** | 0,294 | 0,295 |
+| mAP50 | **0,422** | 0,413 | 0,411 | 0,420 |
+| mAP50-95 | **0,216** | 0,212 | 0,211 | 0,214 |
+| Precision | 0,628 | 0,608 | 0,617 | **0,630** |
+| Recall | 0,393 | 0,392 | 0,387 | **0,394** |
+| Épocas no orçamento de 3,38 h | 23 | 15 | 22 | 18 |
 
-Friedman (AP50 das 13 classes): p = 0,0004. Pelo Wilcoxon com correção de Holm, o YOLOv10n é significativamente melhor que o YOLOv8n e o YOLOv11n. Detalhes, por classe, em [`treino_bdd100k/`](treino_bdd100k/README.md).
-
-Protocolo: modelos na escala *n*, 8.000 imagens de treino sorteadas do BDD100K, 6 épocas, 640×640, SGD, semente 0 (detalhes em [`treino_bdd100k/`](treino_bdd100k/README.md)). Os valores não são diretamente comparáveis aos do artigo, que usa a escala *m* e o conjunto completo; a ordem entre arquiteturas pode mudar com a escala do modelo.
+Friedman (AP50 das 13 classes): p = 0,0007. Pelo Wilcoxon com correção de Holm, o YOLOv8n é significativamente melhor que o YOLOv10n e o YOLOv11n, e não difere do YOLO26n, que tem o melhor AP50 em todas as cores de semáforo. Detalhes em [`treino_completo/`](treino_completo/README.md).
 
 ## Custo computacional
 
@@ -45,6 +45,8 @@ Latência de inferência em CPU (Intel Xeon 2,3 GHz, 3 threads), imagem de 1280�
 
 ```bash
 cd codigo
+python rodar_rtx.py --ate HH:MM        # experimento principal (GPU, BDD100K completo, mesmo tempo por modelo)
+# experimento anterior, com 8.000 imagens:
 python ic.py subconjunto --n-treino 8000 --n-val 1000 --semente 0
 python ic.py treinar --data data/bdd100k_pt/data_sub8000.yaml --modelos v8n v10n v11n 26n --epochs 6 --projeto runs/sub8000
 python ic.py avaliar --data data/bdd100k_pt/data.yaml --runs runs/sub8000 --saida resultados_sub8000

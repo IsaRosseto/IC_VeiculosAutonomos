@@ -1,5 +1,5 @@
 {
-  "pesos": "/home/gugzica3/Documents/vr/IC_VeiculosAutonomos/codigo/runs/completo/v11n_s0/weights/best.pt",
+  "pesos": "codigo/runs/completo/v11n_s0/weights/best.pt",
   "map50": 0.41066869343724827,
   "map50_95": 0.21055127409274266,
   "precision": 0.6173277353720106,

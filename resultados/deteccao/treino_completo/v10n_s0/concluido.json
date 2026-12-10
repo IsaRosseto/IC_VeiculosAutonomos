@@ -3,8 +3,8 @@
   "arquitetura": "YOLOv10n",
   "semente": 0,
   "status": "treinado",
-  "pasta": "/home/gugzica3/Documents/vr/IC_VeiculosAutonomos/codigo/runs/completo/v10n_s0",
-  "melhor": "/home/gugzica3/Documents/vr/IC_VeiculosAutonomos/codigo/runs/completo/v10n_s0/weights/best.pt",
+  "pasta": "codigo/runs/completo/v10n_s0",
+  "melhor": "codigo/runs/completo/v10n_s0/weights/best.pt",
   "duracao_s": 12238.0,
   "protocolo": {
     "epochs": 100,
@@ -28,7 +28,7 @@
     "deterministic": true,
     "time": 3.383
   },
-  "data": "/home/gugzica3/Documents/vr/IC_VeiculosAutonomos/codigo/data/bdd100k_pt/data_balanceado.yaml",
+  "data": "codigo/data/bdd100k_pt/data_balanceado.yaml",
   "fraction": 1.0,
   "ambiente": {
     "python": "3.12.3",

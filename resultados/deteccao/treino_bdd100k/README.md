@@ -2,7 +2,7 @@
 
 [← resultados](../../README.md)
 
-As quatro arquiteturas, na escala *n*, treinadas no BDD100K com o esquema de 13 classes em português, sob o mesmo protocolo, e avaliadas na validação completa. Os pesos treinados estão nesta pasta e são os usados nos exemplos de detecção do repositório.
+As quatro arquiteturas, na escala *n*, treinadas no BDD100K com o esquema de 13 classes em português, sob o mesmo protocolo, e avaliadas na validação completa. Os pesos treinados estão nesta pasta. O experimento principal, com o conjunto completo, está em [`../treino_completo/`](../treino_completo/README.md).
 
 > [!NOTE]
 > Os valores não são diretamente comparáveis aos do artigo, que usa a escala *m* e o conjunto completo de treino.

@@ -1,7 +1,7 @@
 task: detect
 mode: train
 model: yolo11n.pt
-data: /home/gugzica3/Documents/vr/IC_VeiculosAutonomos/codigo/data/bdd100k_pt/data_balanceado.yaml
+data: codigo/data/bdd100k_pt/data_balanceado.yaml
 epochs: 100
 time: 3.383
 patience: 0
@@ -12,7 +12,7 @@ save_period: -1
 cache: false
 device: "0"
 workers: 8
-project: /home/gugzica3/Documents/vr/IC_VeiculosAutonomos/codigo/runs/completo
+project: codigo/runs/completo
 name: v11n_s0
 exist_ok: false
 pretrained: true
@@ -113,4 +113,4 @@ auto_augment: randaugment
 erasing: 0.4
 cfg: null
 tracker: ultralytics-tracker.yaml
-save_dir: /home/gugzica3/Documents/vr/IC_VeiculosAutonomos/codigo/runs/completo/v11n_s0
+save_dir: codigo/runs/completo/v11n_s0
