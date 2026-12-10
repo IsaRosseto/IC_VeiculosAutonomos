@@ -10,7 +10,7 @@ Projeto de Iniciação Científica do **Centro Universitário FEI** (Departament
 | **Aplicação** | Veículos autônomos em escala reduzida (RoboRacer) |
 | **Dados** | BDD100K (70.000 treino / 10.000 validação) e GTSRB (placas) |
 
-Sistema de percepção visual que, a partir de uma câmera, detecta **semáforos** e decide a sua cor, detecta **placas** e reconhece o seu tipo, e estima a posição do veículo em relação à **faixa**. A detecção compara quatro arquiteturas YOLO (v8, v10, v11 e 26) sob o mesmo protocolo.
+Sistema de percepção visual que, a partir de uma câmera, detecta **semáforos** e decide a sua cor, detecta **placas** e reconhece o seu tipo, e estima a posição do veículo em relação à **faixa**. A detecção compara quatro arquiteturas YOLO (v8, v10, v11 e 26) sob o mesmo protocolo e o mesmo tempo de treino.
 
 ```mermaid
 flowchart LR
@@ -52,18 +52,19 @@ Três versões avaliadas: o método clássico (Canny + Hough), o geométrico pro
 
 ### Comparação das arquiteturas — [`resultados/deteccao/`](resultados/deteccao/README.md)
 
-Mesmo protocolo para as quatro redes, avaliação nas 10.000 imagens de validação do BDD100K:
+As quatro redes treinadas no BDD100K completo (69.863 imagens) com **o mesmo tempo de treino** (3,38 h cada) e avaliadas nas 10.000 imagens de validação:
 
 | Métrica | YOLOv8 | YOLOv10 | YOLOv11 | YOLO26 |
 |---|---:|---:|---:|---:|
-| mAP50 | 0,282 | **0,295** | 0,268 | 0,280 |
-| mAP50-95 | 0,138 | **0,148** | 0,131 | 0,142 |
-| Precision | 0,490 | **0,491** | 0,460 | 0,469 |
-| Recall | 0,294 | **0,309** | 0,294 | 0,295 |
-| AP50 placa de trânsito | 0,397 | **0,404** | 0,390 | 0,390 |
-| AP50 semáforo vermelho | 0,281 | **0,303** | 0,259 | 0,243 |
+| mAP50 | **0,422** | 0,413 | 0,411 | 0,420 |
+| mAP50-95 | **0,216** | 0,212 | 0,211 | 0,214 |
+| Precision | 0,628 | 0,608 | 0,617 | **0,630** |
+| Recall | 0,393 | 0,392 | 0,387 | **0,394** |
+| AP50 placa de trânsito | **0,558** | 0,544 | 0,547 | **0,558** |
+| AP50 semáforo vermelho | 0,459 | 0,449 | 0,442 | **0,460** |
+| AP50 semáforo amarelo | 0,200 | 0,203 | 0,191 | **0,226** |
 
-Friedman p = 0,0004; pelo Wilcoxon com correção de Holm, o **YOLOv10** é significativamente melhor que o YOLOv8 e o YOLOv11. Pesos `best.pt` dos quatro modelos em [`resultados/deteccao/treino_bdd100k/`](resultados/deteccao/treino_bdd100k/README.md).
+Friedman p = 0,0007; pelo Wilcoxon com correção de Holm, o **YOLOv8** é significativamente melhor que o YOLOv10 e o YOLOv11 e **empata com o YOLO26**, que tem o melhor AP50 em todas as cores de semáforo e é o mais compacto. Pesos `best.pt` dos quatro modelos em [`resultados/deteccao/treino_completo/`](resultados/deteccao/treino_completo/README.md).
 
 ### Sistema integrado — [`resultados/sistema_integrado/`](resultados/sistema_integrado/README.md)
 
