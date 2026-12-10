@@ -31,7 +31,7 @@ Cada tema tem uma pasta em [`resultados/`](resultados/README.md) com protocolo, 
 
 ### Semáforos — [`resultados/semaforos/`](resultados/semaforos/README.md)
 
-O detector localiza o semáforo e um classificador em segundo estágio decide a cor. Com as mesmas caixas do detector, o AP50 do **amarelo dobra** (0,035 → 0,076) e a média das quatro cores sobe de 0,243 para 0,260. Com o semáforo já localizado, a cor é acertada em **88,1%** dos casos (HSV: 59,4%).
+O detector separa o semáforo em quatro cores (vermelho, amarelo, verde e apagado). Treinado no BDD100K completo, o YOLO26 tem o melhor AP50 em todas as cores (vermelho 0,460; verde 0,564; amarelo 0,226). Também foi avaliado um classificador de cor em segundo estágio: acerta 88,1% das cores com o semáforo já localizado (HSV: 59,4%) e dobra o AP50 do amarelo quando o detector é treinado com poucos dados, mas não supera a cor decidida pelo detector treinado no conjunto completo.
 
 ![Recortes de semáforo e cor prevista](resultados/semaforos/exemplos_cor.jpg)
 
@@ -70,7 +70,7 @@ Friedman p = 0,0007; pelo Wilcoxon com correção de Holm, o **YOLOv8** é signi
 
 | | |
 |---|---|
-| ![Parar](resultados/sistema_integrado/yolov10n_bdd/compare_011_bf054de4-025bb1c3.jpg) | ![Seguir](resultados/sistema_integrado/yolov10n_bdd/compare_017_c685aea9-bdeca101.jpg) |
+| ![Parar](resultados/sistema_integrado/yolov8n_bdd/compare_011_bf054de4-025bb1c3.jpg) | ![Seguir](resultados/sistema_integrado/yolov8n_bdd/compare_017_c685aea9-bdeca101.jpg) |
 | Semáforos vermelhos à frente → **parar** | Semáforo verde → **seguir** |
 
 ---
@@ -135,8 +135,7 @@ python ic.py avaliar   --data ./data/bdd100k_pt/data.yaml --runs runs/ic --saida
 python ic.py relatorio --saida resultados_finais
 
 # sistema completo com os pesos já treinados deste repositório
-python ic.py rodar --pesos ../resultados/deteccao/treino_bdd100k/v10n_s0/pesos/best.pt \
-    --pesos-cor ../resultados/semaforos/pesos/cor_semaforo.pt \
+python ic.py rodar --pesos ../resultados/deteccao/treino_completo/v8n_s0/pesos/best.pt \
     --pesos-placas ../resultados/placas/pesos/placas_44_classes.pt \
     --fonte video.mp4 --saida saida.mp4
 ```

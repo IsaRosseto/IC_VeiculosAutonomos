@@ -1,24 +1,24 @@
 {
   "detector": {
-    "semaforo_vermelho": 0.30766030648721715,
-    "semaforo_amarelo": 0.03491481717721629,
-    "semaforo_verde": 0.4045569408857598,
-    "semaforo_apagado": 0.22333953462827227,
-    "media": 0.24261789979461637
+    "semaforo_vermelho": 0.4499570306550134,
+    "semaforo_amarelo": 0.16551461454638788,
+    "semaforo_verde": 0.5539787909250548,
+    "semaforo_apagado": 0.3971943228015606,
+    "media": 0.3916611897320042
   },
   "hsv": {
-    "semaforo_vermelho": 0.275986040871102,
-    "semaforo_amarelo": 0.015217558042333736,
-    "semaforo_verde": 0.34917571606526293,
-    "semaforo_apagado": 0.058757546773934154,
-    "media": 0.17478421543815822
+    "semaforo_vermelho": 0.3651010365019449,
+    "semaforo_amarelo": 0.02665235870577458,
+    "semaforo_verde": 0.4262184257834646,
+    "semaforo_apagado": 0.11692851423810044,
+    "media": 0.23372508380732115
   },
   "classificador": {
-    "semaforo_vermelho": 0.3070387368954228,
-    "semaforo_amarelo": 0.07625759225448692,
-    "semaforo_verde": 0.4236903173816879,
-    "semaforo_apagado": 0.23434487938092913,
-    "media": 0.26033288147813166
+    "semaforo_vermelho": 0.4215751608896648,
+    "semaforo_amarelo": 0.15405736884104376,
+    "semaforo_verde": 0.5629134856248263,
+    "semaforo_apagado": 0.39370435055687847,
+    "media": 0.38306259147810334
   },
   "instancias": {
     "semaforo_vermelho": 6602,

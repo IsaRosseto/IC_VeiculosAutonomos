@@ -6,23 +6,22 @@ Saída do sistema integrado (`python ic.py rodar`) em 20 imagens reais de valida
 
 | Pasta | Modelos |
 |---|---|
-| [`yolov10n_bdd/`](yolov10n_bdd/) | **YOLOv10 treinado no BDD100K** ([treino](../deteccao/treino_bdd100k/README.md)) + classificador de cor do semáforo ([semáforos](../semaforos/README.md)) + classificador do tipo de placa ([placas](../placas/README.md)) + faixa geométrica |
+| [`yolov8n_bdd/`](yolov8n_bdd/) | **YOLOv8n treinado no BDD100K completo** ([treino](../deteccao/treino_completo/README.md)), com a cor do semáforo decidida pelo próprio detector + classificador do tipo de placa ([placas](../placas/README.md)) + faixa geométrica |
 | [`yolo11m_coco/`](yolo11m_coco/) | YOLOv11m com pesos do COCO, sem treino no BDD100K; cor do semáforo por HSV |
 
-## Sistema completo (YOLOv10 treinado + classificadores)
+## Sistema completo (YOLOv8n treinado + classificador de placas)
 
 ```bash
-python ic.py rodar --pesos ../resultados/deteccao/treino_bdd100k/v10n_s0/pesos/best.pt \
-    --pesos-cor ../resultados/semaforos/pesos/cor_semaforo.pt \
+python ic.py rodar --pesos ../resultados/deteccao/treino_completo/v8n_s0/pesos/best.pt \
     --pesos-placas ../resultados/placas/pesos/placas_44_classes.pt \
-    --fonte <pasta com as imagens> --saida ../resultados/sistema_integrado/yolov10n_bdd --independentes
+    --fonte <pasta com as imagens> --saida ../resultados/sistema_integrado/yolov8n_bdd --independentes
 ```
 
-![Mosaico](mosaico_yolov10n_bdd.jpg)
+![Mosaico](mosaico_yolov8n_bdd.jpg)
 
-- Comandos: **parar** nas imagens 2, 4 e 11; **seguir com verde** nas 5, 17 e 19.
-- O modelo treinado detecta muito mais placas de trânsito que os pesos do COCO, que só conhecem a placa de pare.
-- Erros visíveis: na 2, o semáforo amarelo aceso mais próximo sai como **vermelho**, a confusão mais comum entre cores ([semáforos](../semaforos/README.md)); na 4, cena noturna com ofuscamento, há caixas de semáforo com confiança baixa sobre luzes de rua. A votação temporal e o filtro de posição reduzem o efeito desses erros em vídeo, mas não os eliminam.
+- Comandos: **parar** nas imagens 2, 4, 11 e 19; **seguir com verde** nas 5 e 17.
+- Na imagem 2, o semáforo amarelo aceso mais próximo é reconhecido como amarelo; a parada vem de um vermelho detectado ao lado dele.
+- Em cenas noturnas (4 e 19), há caixas de semáforo com confiança baixa sobre luzes de rua; a votação temporal e o filtro de posição reduzem o efeito desses erros em vídeo, mas não os eliminam.
 
 ## YOLOv11m com pesos do COCO
 
@@ -48,8 +47,8 @@ python ic.py rodar --pesos yolo11m.pt --fonte <pasta com as imagens> \
 
 | Arquivo | Conteúdo |
 |---|---|
-| [`mosaico_yolov10n_bdd.jpg`](mosaico_yolov10n_bdd.jpg) | As 20 imagens com o YOLOv10n treinado |
-| [`yolov10n_bdd/`](yolov10n_bdd/) | Imagens e `log.csv` do YOLOv10n treinado |
+| [`mosaico_yolov8n_bdd.jpg`](mosaico_yolov8n_bdd.jpg) | As 20 imagens com o YOLOv8n treinado |
+| [`yolov8n_bdd/`](yolov8n_bdd/) | Imagens e `log.csv` do YOLOv8n treinado |
 | [`mosaico.jpg`](mosaico.jpg) | As 20 imagens com o YOLOv11m (COCO), numeradas |
 | [`yolo11m_coco/*.jpg`](yolo11m_coco/) | Cada imagem em 1280×720 |
 | [`yolo11m_coco/log.csv`](yolo11m_coco/log.csv) | Comando, direção, desvio, semáforo, nº de detecções e tempo por imagem |

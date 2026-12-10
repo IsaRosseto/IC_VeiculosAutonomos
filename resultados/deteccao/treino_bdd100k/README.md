@@ -71,4 +71,3 @@ Relatório gerado automaticamente: [`RESULTADOS.md`](RESULTADOS.md) (Tabelas I�
 | `<modelo>_s0/args.yaml`, `concluido.json` | Parâmetros exatos do treino e ambiente |
 | `<modelo>_s0/val/` | Matriz de confusão normalizada, curva PR e um lote de predições da validação |
 
-Imagens do YOLOv10n treinado em cenas reais: [`sistema_integrado/yolov10n_bdd/`](../../sistema_integrado/yolov10n_bdd/).
