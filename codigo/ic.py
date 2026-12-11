@@ -355,6 +355,19 @@ def cmd_faixas_seg_avaliar(a):
     print(df.round(3).to_string(index=False))
 
 
+def cmd_decisao_simular(a):
+    import pandas as pd
+
+    from percepcao.avaliacao_decisao import CONFIGS_PADRAO, simular
+
+    df = simular(CONFIGS_PADRAO, p_fp=a.p_fp, ciclos=a.ciclos, fps=a.fps)
+    saida = Path(a.saida)
+    saida.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(saida, index=False)
+    pd.set_option("display.width", 200)
+    print(df.round(2).to_string(index=False))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -539,6 +552,13 @@ def main(argv=None):
     s.add_argument("--device", default=None)
     s.add_argument("--saida", default="../resultados/faixas/segmentacao_bdd")
     s.set_defaults(f=cmd_faixas_seg_avaliar)
+
+    s = sub.add_parser("decisao-simular", help="avalia a votação temporal do semáforo por simulação")
+    s.add_argument("--ciclos", type=int, default=2000)
+    s.add_argument("--p-fp", type=float, default=0.05)
+    s.add_argument("--fps", type=int, default=30)
+    s.add_argument("--saida", default="../resultados/sistema_integrado/decisao_simulada.csv")
+    s.set_defaults(f=cmd_decisao_simular)
 
     s = sub.add_parser("rodar", help="faixa + YOLO + decisão em um vídeo ou pasta de imagens")
     s.add_argument("--pesos", default=None)

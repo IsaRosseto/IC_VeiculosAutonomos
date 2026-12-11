@@ -93,3 +93,12 @@ def test_pare_volta_a_valer_depois_que_a_placa_some():
     res = [d.atualizar_placa(t) for t in seq]
     assert sum(res[:12]) == 3          # uma parada só, mesmo com a placa visível por 8 quadros
     assert any(res[12:])               # nova placa depois de sumir: para de novo
+
+
+def test_votacao_reduz_paradas_indevidas():
+    from percepcao.avaliacao_decisao import simular
+
+    df = simular({"1de1": (1, 1), "3de5": (3, 5)}, p_dets=(0.7,), ciclos=200)
+    um, tres = df.iloc[0], df.iloc[1]
+    assert tres["paradas_indevidas_por_1000_quadros"] < um["paradas_indevidas_por_1000_quadros"] / 10
+    assert tres["atraso_medio_quadros"] > um["atraso_medio_quadros"]

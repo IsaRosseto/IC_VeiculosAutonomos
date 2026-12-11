@@ -44,6 +44,7 @@ codigo/
 | Classificador de cor do semáforo | `python ic.py semaforos-preparar` → `semaforos-treinar` → `semaforos-avaliar` |
 | Classificador de tipo de placa | `python ic.py placas-preparar` → `placas-treinar` → `placas-avaliar` |
 | Segmentação de faixa | `python ic.py faixas-seg-preparar` → `faixas-seg-treinar` → `faixas-seg-avaliar` |
+| Avaliar a regra de decisão do semáforo (simulação) | `python ic.py decisao-simular` |
 | Rodar o sistema integrado num vídeo ou pasta | `python ic.py rodar --pesos <detector> --pesos-placas <placas> --fonte video.mp4` |
 | Treino completo na GPU até um horário-limite | `python rodar_rtx.py --ate 12:00` ([docs/10](../docs/10-rodar-na-rtx.md)) |
 | Rodar os testes | `python -m pytest testes -q` |

@@ -23,6 +23,23 @@ python ic.py rodar --pesos ../resultados/deteccao/treino_completo/v8n_s0/pesos/b
 - Na imagem 2, o semáforo amarelo aceso mais próximo é reconhecido como amarelo; a parada vem de um vermelho detectado ao lado dele.
 - Em cenas noturnas (4 e 19), há caixas de semáforo com confiança baixa sobre luzes de rua; a votação temporal e o filtro de posição reduzem o efeito desses erros em vídeo, mas não os eliminam.
 
+## Avaliação da regra de decisão (simulação)
+
+O BDD100K anota quadros isolados, sem sequências de vídeo, então a votação temporal do semáforo foi medida por simulação ([`avaliacao_decisao.py`](../../codigo/percepcao/avaliacao_decisao.py)): ciclos de 150 quadros de verde e 90 de vermelho a 30 fps, o detector acerta o vermelho com probabilidade `p_det` e dá falso vermelho em 5% dos quadros de verde. São 2.000 ciclos por configuração, rodados sobre o mesmo `Decisor` do sistema. Tabela completa em [`decisao_simulada.csv`](decisao_simulada.csv).
+
+```bash
+python ic.py decisao-simular
+```
+
+| Regra | Atraso p_det=0,5 | Atraso p_det=0,7 | Atraso p_det=0,9 | Paradas indevidas / 1.000 quadros | Paradas perdidas |
+|---|---:|---:|---:|---:|---:|
+| 1 de 1 | 30 ms | 13 ms | 3 ms | 45,4–47,2 | 0% |
+| 2 de 5 | 95 ms | 55 ms | 35 ms | 7,3–7,4 | 0% |
+| **3 de 5 (adotada)** | 207 ms | 110 ms | 72 ms | **0,6** | 0% |
+| 4 de 5 | 477 ms | 204 ms | 116 ms | 0 | 0–0,1% |
+
+A regra de 3 em 5 corta as paradas indevidas em quase 80 vezes em relação ao quadro único e mantém o atraso abaixo de 0,25 s.
+
 ## YOLOv11m com pesos do COCO
 
 > [!IMPORTANT]
