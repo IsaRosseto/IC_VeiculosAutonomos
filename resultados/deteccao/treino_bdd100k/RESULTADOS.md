@@ -10,7 +10,6 @@ Valores no conjunto de validação. Com mais de uma semente: média ± desvio-pa
 | mAP50-95 | 0,138 | **0,148** | 0,131 | 0,142 |
 | Precision | 0,490 | **0,491** | 0,460 | 0,469 |
 | Recall | 0,294 | **0,309** | 0,294 | 0,295 |
-| Tempo de treino (h) | **2,2** | 2,9 | 2,6 | 2,9 |
 | Parâmetros (M) | 3,1 | 2,7 | 2,6 | **2,5** |
 
 ![Métricas globais](fig_metricas_globais.png)

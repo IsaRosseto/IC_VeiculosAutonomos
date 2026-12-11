@@ -52,7 +52,7 @@ Três versões avaliadas: o método clássico (Canny + Hough), o geométrico pro
 
 ### Comparação das arquiteturas — [`resultados/deteccao/`](resultados/deteccao/README.md)
 
-As quatro redes treinadas no BDD100K completo (69.863 imagens) com **o mesmo tempo de treino** (3,38 h cada) e avaliadas nas 10.000 imagens de validação:
+As quatro redes treinadas no BDD100K completo (69.863 imagens) sob **o mesmo protocolo de treino** e avaliadas nas 10.000 imagens de validação:
 
 | Métrica | YOLOv8 | YOLOv10 | YOLOv11 | YOLO26 |
 |---|---:|---:|---:|---:|

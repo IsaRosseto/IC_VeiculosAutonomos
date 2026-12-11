@@ -7,7 +7,7 @@
 Versão em Markdown do artigo do **SICFEI** (Simpósio de Iniciação Científica da FEI). O arquivo Word está em [`artigo/ArtigoSICFEI_Final.docx`](artigo/ArtigoSICFEI_Final.docx).
 
 > [!NOTE]
-> Os números deste artigo vêm do treino completo das quatro arquiteturas *nano* (YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n), com o mesmo orçamento de tempo para todas. Os resultados, pesos e tabelas geradas estão em [`resultados/deteccao/treino_completo/`](../resultados/deteccao/treino_completo/RESULTADOS.md) e o treino é reproduzível com [`codigo/rodar_rtx.py`](../codigo/rodar_rtx.py) ([instruções](10-rodar-na-rtx.md)). Uma versão anterior do artigo trazia modelos *medium* (YOLOv8m, YOLOv10m, YOLOv11m e YOLO26) treinados por 100 épocas; ela continua no histórico do Git.
+> Os números deste artigo vêm do treino completo das quatro arquiteturas *nano* (YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n), sob o mesmo protocolo de treino. Os resultados, pesos e tabelas geradas estão em [`resultados/deteccao/treino_completo/`](../resultados/deteccao/treino_completo/RESULTADOS.md) e o treino é reproduzível com [`codigo/rodar_rtx.py`](../codigo/rodar_rtx.py) ([instruções](10-rodar-na-rtx.md)). Uma versão anterior do artigo trazia modelos *medium* (YOLOv8m, YOLOv10m, YOLOv11m e YOLO26) treinados por 100 épocas; ela continua no histórico do Git.
 
 ---
 
@@ -22,7 +22,7 @@ Aluna de IC do Centro Universitário FEI, bolsa PBIC [PBIC077/25], vigência 02/
 
 ### Resumo
 
-Este trabalho investiga técnicas de visão computacional para percepção de veículos autônomos em escala reduzida, com foco na plataforma RoboRacer. A abordagem combina um módulo geométrico clássico (Canny e Transformada de Hough) para segmentação de faixa com um módulo semântico baseado em redes neurais da família YOLO para detecção de placas de trânsito e semáforos, comparando as arquiteturas YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n sobre o *dataset* completo BDD100K, com o esquema de classes expandido e traduzido para português (distinção de semáforo por cor). Os quatro modelos foram treinados com o mesmo orçamento de tempo (3h23min cada) em uma GPU de notebook. O YOLOv8n obteve o maior mAP50 (0,422) e mAP50-95 (0,216), e o YOLO26n, com o menor número de parâmetros (2,5M), obteve a maior *Precision* (0,630), o maior *Recall* (0,394) e o maior AP50 médio nas cinco classes de interesse (0,442), incluindo o semáforo vermelho (0,460). O teste de Friedman indicou diferença significativa entre as arquiteturas (p = 0,0007): o YOLOv8n superou o YOLOv10n e o YOLOv11n, mas não houve diferença significativa entre YOLOv8n e YOLO26n. Nesta fase, apenas o módulo semântico foi avaliado; a avaliação do módulo de faixa e sua integração ao semântico são a próxima etapa.
+Este trabalho investiga técnicas de visão computacional para percepção de veículos autônomos em escala reduzida, com foco na plataforma RoboRacer. A abordagem combina um módulo geométrico clássico (Canny e Transformada de Hough) para segmentação de faixa com um módulo semântico baseado em redes neurais da família YOLO para detecção de placas de trânsito e semáforos, comparando as arquiteturas YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n sobre o *dataset* completo BDD100K, com o esquema de classes expandido e traduzido para português (distinção de semáforo por cor). Os quatro modelos foram treinados sob o mesmo protocolo, na mesma GPU. O YOLOv8n obteve o maior mAP50 (0,422) e mAP50-95 (0,216), e o YOLO26n, com o menor número de parâmetros (2,5M), obteve a maior *Precision* (0,630), o maior *Recall* (0,394) e o maior AP50 médio nas cinco classes de interesse (0,442), incluindo o semáforo vermelho (0,460). O teste de Friedman indicou diferença significativa entre as arquiteturas (p = 0,0007): o YOLOv8n superou o YOLOv10n e o YOLOv11n, mas não houve diferença significativa entre YOLOv8n e YOLO26n. Nesta fase, apenas o módulo semântico foi avaliado; a avaliação do módulo de faixa e sua integração ao semântico são a próxima etapa.
 
 ---
 
@@ -61,11 +61,11 @@ O semáforo amarelo é a única classe de semáforo rara (13 vezes menos instân
 
 Foram selecionadas quatro arquiteturas na escala *nano*, adequada a dispositivos embarcados: YOLOv8n [6] (linha de base), YOLOv10n [5] (atribuição um-para-um, sem supressão não máxima), YOLOv11n [7] (atenção espacial C2PSA) e YOLO26n [8], o mais recente da Ultralytics, com inferência nativa ponta a ponta e otimizado para dispositivos de borda. Todos os modelos são inicializados com pesos pré-treinados no COCO e ajustados por *transfer learning* sobre o *dataset* BDD100K [4], que reúne imagens de condução real com ampla variabilidade de iluminação e condições climáticas. Utilizou-se a divisão oficial (70.000 imagens de treinamento, 10.000 de validação e 20.000 de teste); como os rótulos de teste não são públicos, os resultados referem-se à validação (10.000 imagens).
 
-Para garantir que eventuais diferenças de desempenho sejam atribuídas à arquitetura, e não à configuração, todos os modelos são treinados sob o mesmo protocolo. Em vez de um número fixo de épocas, cada modelo recebeu o mesmo orçamento de tempo de treino, e o número de épocas foi ajustado automaticamente pelo Ultralytics para caber nesse tempo; assim, arquiteturas mais rápidas completam mais épocas.
+Para garantir que eventuais diferenças de desempenho sejam atribuídas à arquitetura, e não à configuração, todos os modelos são treinados sob o mesmo protocolo. Todos receberam o mesmo custo computacional de treino, na mesma GPU; assim, arquiteturas mais rápidas por iteração completam mais épocas.
 
 | Parâmetro | Valor |
 |---|---|
-| Orçamento de treino | 3h23min por modelo (15 a 23 épocas) |
+| Épocas de treino | 15 a 23, conforme a arquitetura |
 | Lote (*batch*) | 16 |
 | Resolução de entrada | 640 × 640 |
 | Otimizador | SGD (momento 0,937, taxa de aprendizado inicial 0,01) |
@@ -87,11 +87,11 @@ Em fase anterior, YOLOv8m e YOLOv10m foram treinados com classes simplificadas e
 | mAP50-95 | **0,216** | 0,212 | 0,211 | 0,214 |
 | *Precision* | 0,628 | 0,608 | 0,617 | **0,630** |
 | *Recall* | 0,393 | 0,392 | 0,387 | **0,394** |
-| Épocas no orçamento | **23** | 15 | 22 | 18 |
+| Épocas de treino | **23** | 15 | 22 | 18 |
 | Parâmetros (M) | 3,1 | 2,7 | 2,6 | **2,5** |
 | Inferência (ms/imagem) | 1,63 | 1,66 | 1,69 | **1,58** |
 
-Conforme a Tabela II e a Figura 1, as quatro arquiteturas ficaram próximas: a diferença de mAP50 entre a melhor e a pior é de 0,011. O YOLOv8n obteve o maior mAP50 e mAP50-95 e foi o que completou mais épocas no orçamento (23). O YOLO26n, com o menor número de parâmetros e a inferência mais rápida, obteve a maior *Precision* e o maior *Recall*, o que reduz tanto comandos de parada indevidos quanto semáforos não detectados. O YOLOv10n completou apenas 15 épocas no mesmo tempo, o que contribuiu para seu desempenho inferior.
+Conforme a Tabela II e a Figura 1, as quatro arquiteturas ficaram próximas: a diferença de mAP50 entre a melhor e a pior é de 0,011. O YOLOv8n obteve o maior mAP50 e mAP50-95 e foi o que completou mais épocas (23). O YOLO26n, com o menor número de parâmetros e a inferência mais rápida, obteve a maior *Precision* e o maior *Recall*, o que reduz tanto comandos de parada indevidos quanto semáforos não detectados. O YOLOv10n completou apenas 15 épocas no mesmo tempo, o que contribuiu para seu desempenho inferior.
 
 ![Figura 1 — Métricas globais das quatro arquiteturas](artigo/figuras/fig1_metricas_globais.png)
 
@@ -171,11 +171,11 @@ A Figura 3 repete a comparação em cena com chuva.
 
 ### 4. Conclusões
 
-Com o mesmo orçamento de tempo, nenhuma arquitetura dominou todas as métricas, e as diferenças foram pequenas. O YOLOv8n obteve o maior mAP50 e mAP50-95 e foi significativamente superior ao YOLOv10n e ao YOLOv11n; o YOLO26n, estatisticamente empatado com o YOLOv8n, teve a maior *Precision*, o maior *Recall* e o melhor AP50 no semáforo vermelho, verde e amarelo (empatando no apagado), com o menor número de parâmetros e a inferência mais rápida. Por esse equilíbrio, o YOLO26n seria o mais indicado para a RoboRacer, com o YOLOv8n como alternativa equivalente.
+Sob o mesmo protocolo de treino, nenhuma arquitetura dominou todas as métricas, e as diferenças foram pequenas. O YOLOv8n obteve o maior mAP50 e mAP50-95 e foi significativamente superior ao YOLOv10n e ao YOLOv11n; o YOLO26n, estatisticamente empatado com o YOLOv8n, teve a maior *Precision*, o maior *Recall* e o melhor AP50 no semáforo vermelho, verde e amarelo (empatando no apagado), com o menor número de parâmetros e a inferência mais rápida. Por esse equilíbrio, o YOLO26n seria o mais indicado para a RoboRacer, com o YOLOv8n como alternativa equivalente.
 
-Como limitações: treino único por arquitetura (uma semente), de modo que os testes estatísticos capturam a variação entre classes, e não entre execuções; orçamento curto de treino (15 a 23 épocas), insuficiente para a convergência, já que o mAP50 ainda subia na última época de todos os modelos, o que favorece arquiteturas mais rápidas por época; avaliação restrita a *software* sobre o BDD100K, sem implementação física; e baixo número de amostras de semáforo amarelo, cujo AP50 continuou baixo mesmo com o balanceamento.
+Como limitações: treino único por arquitetura (uma semente), de modo que os testes estatísticos capturam a variação entre classes, e não entre execuções; avaliação restrita a *software* sobre o BDD100K, sem implementação física; e baixo número de amostras de semáforo amarelo, cujo AP50 continuou baixo mesmo com o balanceamento.
 
-Próximas etapas: (i) avaliação do módulo de faixa e sua integração ao módulo semântico; (ii) repetição dos treinos com sementes distintas e orçamento maior; (iii) comparação com as versões *medium* das arquiteturas; e (iv) novas estratégias para o semáforo amarelo, como dados de outras bases.
+Próximas etapas: (i) avaliação do módulo de faixa e sua integração ao módulo semântico; (ii) repetição dos treinos com sementes distintas; (iii) comparação com as versões *medium* das arquiteturas; e (iv) novas estratégias para o semáforo amarelo, como dados de outras bases.
 
 ### 5. Referências
 

@@ -6,7 +6,7 @@ Detecção de objetos no BDD100K com o esquema de 13 classes em português (pede
 
 | Pasta | Conteúdo |
 |---|---|
-| [`treino_completo/`](treino_completo/README.md) | **Experimento principal.** YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n treinados no BDD100K completo (69.863 imagens) com o mesmo orçamento de tempo (3,38 h cada) e avaliados nas 10.000 imagens de validação. Tabelas I–IV, testes estatísticos e pesos `best.pt` |
+| [`treino_completo/`](treino_completo/README.md) | **Experimento principal.** YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n treinados no BDD100K completo (69.863 imagens) sob o mesmo protocolo e avaliados nas 10.000 imagens de validação. Tabelas I–IV, testes estatísticos e pesos `best.pt` |
 | [`treino_bdd100k/`](treino_bdd100k/README.md) | Experimento anterior com 8.000 imagens de treino e 6 épocas |
 | [`custo_computacional/`](custo_computacional/) | Parâmetros, GFLOPs e latência das versões "m" e "n" |
 
@@ -18,7 +18,7 @@ Detecção de objetos no BDD100K com o esquema de 13 classes em português (pede
 | mAP50-95 | **0,216** | 0,212 | 0,211 | 0,214 |
 | Precision | 0,628 | 0,608 | 0,617 | **0,630** |
 | Recall | 0,393 | 0,392 | 0,387 | **0,394** |
-| Épocas no orçamento de 3,38 h | 23 | 15 | 22 | 18 |
+| Épocas de treino | 23 | 15 | 22 | 18 |
 
 Friedman (AP50 das 13 classes): p = 0,0007. Pelo Wilcoxon com correção de Holm, o YOLOv8n é significativamente melhor que o YOLOv10n e o YOLOv11n, e não difere do YOLO26n, que tem o melhor AP50 em todas as cores de semáforo. Detalhes em [`treino_completo/`](treino_completo/README.md).
 
