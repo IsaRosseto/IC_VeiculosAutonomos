@@ -52,7 +52,7 @@ Três versões avaliadas: o método clássico (Canny + Hough), o geométrico pro
 
 ### Comparação das arquiteturas — [`resultados/deteccao/`](resultados/deteccao/README.md)
 
-As quatro redes treinadas no BDD100K completo (69.863 imagens) sob **o mesmo protocolo de treino** e avaliadas nas 10.000 imagens de validação:
+As quatro redes treinadas no BDD100K completo (69.863 imagens) com **o mesmo tempo de treino** e avaliadas nas 10.000 imagens de validação:
 
 | Métrica | YOLOv8 | YOLOv10 | YOLOv11 | YOLO26 |
 |---|---:|---:|---:|---:|
@@ -64,7 +64,11 @@ As quatro redes treinadas no BDD100K completo (69.863 imagens) sob **o mesmo pro
 | AP50 semáforo vermelho | 0,459 | 0,449 | 0,442 | **0,460** |
 | AP50 semáforo amarelo | 0,200 | 0,203 | 0,191 | **0,226** |
 
-Friedman p = 0,0007; pelo Wilcoxon com correção de Holm, o **YOLOv8** é significativamente melhor que o YOLOv10 e o YOLOv11 e **empata com o YOLO26**, que tem o melhor AP50 em todas as cores de semáforo e é o mais compacto. Pesos `best.pt` dos quatro modelos em [`resultados/deteccao/treino_completo/`](resultados/deteccao/treino_completo/README.md).
+Friedman p = 0,0007; pelo Wilcoxon com correção de Holm, o **YOLOv8** é significativamente melhor que o YOLOv10 e o YOLOv11 e **empata com o YOLO26**, que tem o melhor AP50 em todas as cores de semáforo e é o mais compacto.
+
+Critério de parada: **o mesmo tempo de treino para as quatro redes**, na mesma GPU; por isso o número de épocas variou (23, 15, 22 e 18). Na **época 15**, a última comum a todas, o YOLOv8 e o YOLOv10 ficam praticamente empatados (mAP50 0,413 × 0,412), e o YOLO26 lidera (0,417): a vantagem do YOLOv8 sobre o YOLOv10 vem principalmente das épocas a mais. Ver a [comparação na mesma época](resultados/deteccao/treino_completo/README.md#comparação-na-mesma-época).
+
+Pesos `best.pt` dos quatro modelos em [`resultados/deteccao/treino_completo/`](resultados/deteccao/treino_completo/README.md).
 
 ### Sistema integrado — [`resultados/sistema_integrado/`](resultados/sistema_integrado/README.md)
 

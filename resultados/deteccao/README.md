@@ -20,7 +20,9 @@ Detecção de objetos no BDD100K com o esquema de 13 classes em português (pede
 | Recall | 0,393 | 0,392 | 0,387 | **0,394** |
 | Épocas de treino | 23 | 15 | 22 | 18 |
 
-Friedman (AP50 das 13 classes): p = 0,0007. Pelo Wilcoxon com correção de Holm, o YOLOv8n é significativamente melhor que o YOLOv10n e o YOLOv11n, e não difere do YOLO26n, que tem o melhor AP50 em todas as cores de semáforo. Detalhes em [`treino_completo/`](treino_completo/README.md).
+Friedman (AP50 das 13 classes): p = 0,0007. Pelo Wilcoxon com correção de Holm, o YOLOv8n é significativamente melhor que o YOLOv10n e o YOLOv11n, e não difere do YOLO26n, que tem o melhor AP50 em todas as cores de semáforo.
+
+Critério de parada: **o mesmo tempo de treino para as quatro redes**, na mesma GPU; por isso o número de épocas variou (23, 15, 22 e 18). Na **época 15**, a última comum a todas, o YOLOv8 e o YOLOv10 ficam praticamente empatados (mAP50 0,413 × 0,412), e o YOLO26 lidera (0,417): a vantagem do YOLOv8 sobre o YOLOv10 vem principalmente das épocas a mais. Ver a [comparação na mesma época](treino_completo/README.md#comparação-na-mesma-época). Detalhes em [`treino_completo/`](treino_completo/README.md).
 
 ## Custo computacional
 

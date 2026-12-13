@@ -138,6 +138,21 @@ def cmd_relatorio(a):
     print(gerar_relatorio(Path(a.saida), ORDEM, NOMES))
 
 
+def cmd_comparar_epocas(a):
+    import pandas as pd
+
+    from percepcao.deteccao.curvas import comparar_na_epoca, figura_curvas
+
+    base = Path(a.treinos)
+    pastas = {NOMES[m]: base / f"{m}_s0" for m in ORDEM if (base / f"{m}_s0" / "results.csv").exists()}
+    tabela, curvas, epoca = comparar_na_epoca(pastas, a.epoca)
+    tabela.to_csv(base / "comparacao_mesma_epoca.csv", index=False)
+    curvas.to_csv(base / "curvas_por_epoca.csv", index=False)
+    figura_curvas(curvas, epoca, base / "fig_curvas_epoca.png")
+    pd.set_option("display.width", 200)
+    print(tabela.round(4).to_string(index=False))
+
+
 def cmd_faixa_sintetico(a):
     import pandas as pd
 
@@ -440,6 +455,11 @@ def main(argv=None):
     s = sub.add_parser("relatorio", help="gera Tabelas I-IV, figura e testes estatísticos")
     s.add_argument("--saida", default="resultados_finais")
     s.set_defaults(f=cmd_relatorio)
+
+    s = sub.add_parser("comparar-epocas", help="compara as arquiteturas no mesmo número de épocas")
+    s.add_argument("--treinos", default="../resultados/deteccao/treino_completo")
+    s.add_argument("--epoca", type=int, default=None, help="padrão: a última que todas completaram")
+    s.set_defaults(f=cmd_comparar_epocas)
 
     s = sub.add_parser("faixa-sintetico", help="avaliação do módulo de faixa em cenas sintéticas")
     s.add_argument("--saida", default="../resultados/faixas/geometrica_sintetico")
