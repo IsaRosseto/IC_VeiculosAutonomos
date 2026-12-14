@@ -10,7 +10,7 @@ YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n treinados no **conjunto de treino completo
 |---|---|
 | Modelos | YOLOv8n, YOLOv10n, YOLOv11n, YOLO26n (pesos iniciais do COCO) |
 | Treino | 69.863 imagens do BDD100K; lista balanceada com 76.007 entradas (imagens com semáforo amarelo repetidas 4×) |
-| Critério de parada | cerca de 3 h de treino para cada um, na mesma GPU (validação incluída); sem parada antecipada |
+| Critério de parada | mesmo tempo de treino para os quatro, na mesma GPU (cerca de 14 h no total, validação incluída); sem parada antecipada |
 | Épocas resultantes | YOLOv8n 23 · YOLOv10n 15 · YOLOv11n 22 · YOLO26n 18 |
 | Resolução, batch | 640×640, 16 |
 | Otimizador | SGD, lr0 = 0,01, momento 0,937, weight decay 5e-4; mosaico desligado nas 2 últimas épocas |
@@ -19,7 +19,7 @@ YOLOv8n, YOLOv10n, YOLOv11n e YOLO26n treinados no **conjunto de treino completo
 | Avaliação | 10.000 imagens de validação |
 | GPU | NVIDIA GeForce RTX 4050 Laptop (6 GB) |
 
-**Critério de parada.** O treino para por tempo, e não por número de épocas: cada rede teve cerca de 3 h de treino na mesma GPU, com a validação de cada época incluída. Ao fim de cada época o Ultralytics recalcula quantas épocas cabem no tempo, pela duração média das épocas já feitas, e ajusta o decaimento da taxa de aprendizado a esse total. Fixar o mesmo número de épocas daria mais tempo de treino às redes mais lentas por iteração. Assim cada arquitetura recebe o mesmo custo computacional, e a comparação responde à pergunta prática "qual rede aprende mais com o mesmo recurso". Esse custo é medido em tempo nesta GPU e com esta implementação: o YOLOv8n e o YOLOv10n têm quase os mesmos GFLOPs de inferência, mas o YOLOv10n, que treina com duas cabeças de detecção, é mais lento por iteração. Por isso o número de épocas varia: o YOLOv8n fez 23 e o YOLOv10n, o mais lento por iteração, 15. Para separar o efeito da arquitetura do efeito das épocas, veja a [comparação na mesma época](#comparação-na-mesma-época).
+**Critério de parada.** O treino para por tempo, e não por número de épocas: as quatro redes tiveram o mesmo tempo de treino na mesma GPU, cerca de 14 h no total, com a validação de cada época incluída. Ao fim de cada época o Ultralytics recalcula quantas épocas cabem no tempo, pela duração média das épocas já feitas, e ajusta o decaimento da taxa de aprendizado a esse total. Fixar o mesmo número de épocas daria mais tempo de treino às redes mais lentas por iteração. Assim cada arquitetura recebe o mesmo custo computacional, e a comparação responde à pergunta prática "qual rede aprende mais com o mesmo recurso". Esse custo é medido em tempo nesta GPU e com esta implementação: o YOLOv8n e o YOLOv10n têm quase os mesmos GFLOPs de inferência, mas o YOLOv10n, que treina com duas cabeças de detecção, é mais lento por iteração. Por isso o número de épocas varia: o YOLOv8n fez 23 e o YOLOv10n, o mais lento por iteração, 15. Para separar o efeito da arquitetura do efeito das épocas, veja a [comparação na mesma época](#comparação-na-mesma-época).
 
 Comando (de dentro de `codigo/`): `python rodar_rtx.py --ate HH:MM` ([docs/10](../../../docs/10-rodar-na-rtx.md)).
 
